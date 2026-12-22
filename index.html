@@ -13,47 +13,70 @@
       --font: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: var(--font); background: var(--bg); color: var(--ink); line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
+    body { font-family: var(--font); background: var(--bg); color: var(--ink); line-height: 1.55; min-height: 100vh; display: flex; flex-direction: column; }
     .container { max-width: 1080px; width: 100%; margin: 0 auto; padding: 16px; flex: 1; }
     .topbar { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
     .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; color: var(--gold); }
     .stats { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .pill { background: rgba(15,23,42,.75); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .pill { background: rgba(15,23,42,.75); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
     .pill-gold { border-color: rgba(245,158,11,.5); color: var(--gold); }
     .pill-purple { border-color: rgba(168,85,247,.5); color: #d8b4fe; }
-    .btn { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: #273549; color: var(--ink); cursor: pointer; transition: all .15s ease; display: inline-flex; align-items: center; gap: 6px; }
-    .btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .pill-emerald { border-color: rgba(16,185,129,.5); color: #6ee7b7; }
+    .pill-danger { border-color: rgba(239,68,68,.55); color: #fca5a5; background: rgba(239,68,68,.12); }
+    .btn { font: inherit; font-size: 14px; font-weight: 600; padding: 9px 15px; border-radius: 8px; border: 1px solid var(--border); background: #273549; color: var(--ink); cursor: pointer; transition: all .15s ease; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+    .btn:disabled { opacity: .52; cursor: not-allowed; transform: none; filter: grayscale(.25); }
     .btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111827; border-color: transparent; }
     .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #052e16; border-color: transparent; }
     .btn-purple { background: rgba(168,85,247,.18); border-color: var(--amethyst); color: #e9d5ff; }
     .btn-rust { background: rgba(239,68,68,.18); border-color: var(--danger); color: #fca5a5; }
-    .ladder-bar { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 20px; }
-    .ladder-title { font-size: 13px; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .ladder-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+    /* 修復問題 2：首頁預設隱藏階梯進度條，進入卷軸後才顯示 */
+    .ladder-bar { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px; display: none; }
+    .ladder-title { font-size: 13px; color: var(--muted); margin-bottom: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .ladder-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; }
     .step-node { background: rgba(15,23,42,.65); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 13px; display: flex; align-items: center; justify-content: space-between; color: var(--muted); transition: all .2s; }
-    .step-node.active { border-color: var(--gold); color: var(--gold); background: rgba(245,158,11,.12); }
+    .step-node.active { border-color: var(--gold); color: var(--gold); background: rgba(245,158,11,.14); box-shadow: 0 0 0 1px rgba(245,158,11,.25); }
     .step-node.done { border-color: var(--emerald); color: var(--emerald); background: rgba(16,185,129,.12); }
-    .scroll-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .scroll-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
     .scroll-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 12px; position: relative; transition: border-color .2s; }
     .scroll-card:hover { border-color: var(--amethyst); }
     .scroll-card.rusted { border-color: var(--danger); box-shadow: 0 0 0 1px rgba(239,68,68,.25); }
     .tier-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .tier-btn { font: inherit; font-size: 12px; padding: 6px 4px; border-radius: 6px; border: 1px solid var(--border); background: rgba(15,23,42,.6); color: var(--muted); cursor: pointer; font-weight: 600; }
+    .tier-btn { font: inherit; font-size: 12px; padding: 7px 4px; border-radius: 6px; border: 1px solid var(--border); background: rgba(15,23,42,.6); color: var(--muted); cursor: pointer; font-weight: 600; }
     .tier-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(245,158,11,.15); }
-    .freshness-wrap { font-size: 12px; color: var(--muted); }
-    .freshness-track { height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-top: 4px; border: 1px solid var(--border); }
+    .reward-breakdown { font-size: 12px; color: #cbd5e1; background: rgba(15,23,42,.55); border: 1px dashed var(--border); border-radius: 8px; padding: 7px 10px; }
+    .freshness-wrap { font-size: 12px; color: var(--muted); background: rgba(15,23,42,.45); padding: 9px 11px; border-radius: 8px; border: 1px solid rgba(51,65,85,.6); }
+    .freshness-track { height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; margin: 6px 0; border: 1px solid var(--border); }
     .freshness-fill { height: 100%; background: var(--emerald); transition: width .3s ease; }
+    .freshness-fill.unlearned { background: #475569; }
     .freshness-fill.low { background: var(--danger); }
     .empty-box { background: var(--card); border: 1px dashed var(--border); border-radius: var(--radius); padding: 36px 20px; text-align: center; color: var(--muted); }
-    .stage-panel { background: var(--card); border: 1px solid var(--amethyst); border-radius: var(--radius); padding: 20px; margin-top: 16px; display: none; }
+    .stage-panel { background: var(--card); border: 1px solid var(--amethyst); border-radius: var(--radius); padding: 22px; display: none; box-shadow: 0 8px 28px rgba(0,0,0,.4); }
     .stage-panel.open { display: block; }
-    .footer-bar { max-width: 1080px; width: 100%; margin: 12px auto 20px; padding: 0 16px; display: flex; justify-content: center; }
+    .formula-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .formula-chip { padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 14px; border: 1px solid transparent; }
+    .chip-gold { background: rgba(245,158,11,.16); border-color: var(--gold); color: #fde68a; }
+    .chip-emerald { background: rgba(16,185,129,.16); border-color: var(--emerald); color: #a7f3d0; }
+    .chip-purple { background: rgba(168,85,247,.18); border-color: var(--amethyst); color: #e9d5ff; }
+    .cmp-box { background: rgba(15,23,42,.7); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 10px; display: grid; gap: 8px; font-size: 14px; }
+    .opt-grid { display: grid; gap: 10px; margin-top: 14px; }
+    .opt-btn { text-align: left; padding: 12px 15px; border-radius: 10px; border: 1px solid var(--border); background: rgba(15,23,42,.75); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; transition: all .15s; }
+    .opt-btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(245,158,11,.1); }
+    .opt-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .chunk-pool, .chunk-slot { display: flex; flex-wrap: wrap; gap: 8px; min-height: 48px; padding: 10px; border-radius: 10px; border: 1px dashed var(--border); background: rgba(15,23,42,.55); margin-top: 10px; align-items: center; }
+    .chunk-btn { padding: 7px 13px; border-radius: 8px; border: 1px solid var(--amethyst); background: rgba(168,85,247,.18); color: #f3e8ff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .chunk-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .kw-flash { background: rgba(245,158,11,.32); color: #fef08a; padding: 2px 6px; border-radius: 5px; border: 1px solid var(--gold); animation: kwPulse .9s infinite alternate; font-weight: 700; }
+    @keyframes kwPulse { from { box-shadow: 0 0 0 rgba(245,158,11,0); } to { box-shadow: 0 0 12px rgba(245,158,11,.75); } }
+    .feedback-card { margin-top: 14px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--danger); background: rgba(239,68,68,.12); color: #fecaca; font-size: 14px; }
+    .cooldown-banner { margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: rgba(245,158,11,.16); border: 1px solid var(--gold); color: #fde68a; font-weight: 700; font-size: 13px; }
+    .footer-bar { max-width: 1080px; width: 100%; margin: 12px auto 20px; padding: 0 16px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-backdrop.open { display: flex; }
     .modal { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); max-width: 640px; width: 100%; max-height: 82vh; overflow-y: auto; padding: 20px; }
-    .float-pts { position: fixed; top: 22px; right: 24px; background: linear-gradient(135deg, var(--gold), #ea580c); color: #111827; font-weight: 800; padding: 10px 18px; border-radius: 999px; box-shadow: 0 8px 24px rgba(245,158,11,.45); z-index: 99; animation: popUp 1.4s ease forwards; pointer-events: none; }
-    @keyframes popUp { 0% { opacity: 0; transform: translateY(16px) scale(.9); } 20% { opacity: 1; transform: translateY(0) scale(1.04); } 80% { opacity: 1; transform: translateY(-6px); } 100% { opacity: 0; transform: translateY(-22px); } }
+    .float-pts { position: fixed; top: 22px; right: 24px; background: linear-gradient(135deg, var(--gold), #ea580c); color: #111827; font-weight: 800; padding: 10px 18px; border-radius: 999px; box-shadow: 0 8px 24px rgba(245,158,11,.45); z-index: 99; animation: popUp 1.6s ease forwards; pointer-events: none; }
+    @keyframes popUp { 0% { opacity: 0; transform: translateY(16px) scale(.9); } 18% { opacity: 1; transform: translateY(0) scale(1.04); } 82% { opacity: 1; transform: translateY(-6px); } 100% { opacity: 0; transform: translateY(-22px); } }
   </style>
 </head>
 <body>
@@ -62,22 +85,22 @@
       <div class="brand">🔮 魔導語法修煉工坊</div>
       <div class="stats">
         <span class="pill pill-gold" id="streakDisplay">🔥 連勝天數：1 天</span>
-        <span class="pill pill-purple" id="pointsDisplay">✨ 本次累計靈力積分：0</span>
+        <span class="pill pill-purple" id="pointsDisplay">✨ 今日累計靈力：0</span>
         <button class="btn btn-purple" id="btnCodex" type="button">📖 語法圖鑑</button>
         <button class="btn btn-rust" id="btnMistakes" type="button">🔥 錯題狩獵 (<span id="mistakeCount">0</span>)</button>
       </div>
     </header>
 
-    <section class="ladder-bar" aria-label="本輪階梯獎勵進度條">
+    <section class="ladder-bar" id="ladderBar" aria-label="本輪階梯獎勵進度條">
       <div class="ladder-title">
-        <span>⚡ 本輪階梯獎勵進度條</span>
-        <span id="activeTierHint">當前選定難度：🥉1★星塵階 (+20)</span>
+        <span>⚡ 本輪修煉四階獎勵明細（完成每階即時派分）</span>
+        <span id="activeTierHint">當前難度：🥉1★星塵階（本輪最高可獲 45 分）</span>
       </div>
       <div class="ladder-steps" id="ladderSteps">
-        <div class="step-node" data-step="1"><span>階段一教學</span><strong>+5</strong></div>
-        <div class="step-node" data-step="2"><span>階段二互動</span><strong>+10</strong></div>
-        <div class="step-node" data-step="3"><span>階段三實戰</span><strong id="step3Pts">+20/+25/+30</strong></div>
-        <div class="step-node" data-step="4"><span>全對暴擊</span><strong>+10</strong></div>
+        <div class="step-node" data-step="1"><span>① 秘笈研讀</span><strong>+5 分</strong></div>
+        <div class="step-node" data-step="2"><span>② 共鳴實驗</span><strong>+10 分</strong></div>
+        <div class="step-node" data-step="3"><span>③ 實戰闖關</span><strong id="step3Pts">+20 分</strong></div>
+        <div class="step-node" data-step="4"><span>④ 首次全對暴擊</span><strong>+10 分</strong></div>
       </div>
     </section>
 
@@ -88,7 +111,7 @@
   </div>
 
   <footer class="footer-bar">
-    <button class="btn" id="btnSimulateRust" type="button">🧪 教師測試：模擬時間流逝令符文生銹</button>
+    <button class="btn" id="btnSimulateRust" type="button">🧪 教師測試：模擬 5 日流逝令已學符文生銹</button>
   </footer>
 
   <div class="modal-backdrop" id="codexModal" role="dialog" aria-modal="true" aria-labelledby="codexTitle">
@@ -102,34 +125,45 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'PKMS_GRAMMAR_RPG_STATE_V1';
+    const STORAGE_KEY = 'PKMS_GRAMMAR_RPG_STATE_V2';
     const TIER_CONFIG = {
-      1: { label: '🥉1★星塵階(+20分)', pts: 20 },
-      2: { label: '🥈2★輝月階(+25分)', pts: 25 },
-      3: { label: '🥇3★耀日階(+30分)', pts: 30 }
+      1: { label: '🥉1★星塵階 (實戰+20)', pts: 20, maxTotal: 45 },
+      2: { label: '🥈2★輝月階 (實戰+25)', pts: 25, maxTotal: 50 },
+      3: { label: '🥇3★耀日階 (實戰+30)', pts: 30, maxTotal: 55 }
     };
     const SCROLL_DATABASE = [];
 
     const AppState = {
-      streakDays: 1, sessionPoints: 0, selectedTiers: {},
-      freshness: {}, mistakes: [], ladderStep: 0, activeScrollId: null
+      streakDays: 1,
+      sessionPoints: 0,
+      selectedTiers: {},
+      freshness: {},
+      mistakes: [],
+      ladderStep: 0,
+      activeScrollId: null,
+      activeMode: 'normal' // 'normal' | 'rustPolish' | 'mistakeHunt'
     };
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('PKMS_GRAMMAR_RPG_STATE_V1');
         if (!raw) return;
         const saved = JSON.parse(raw);
         const today = new Date().toISOString().slice(0, 10);
         if (saved.lastDate && saved.lastDate !== today) {
-          const diff = (new Date(today) - new Date(saved.lastDate)) / 86400000;
+          const diff = Math.round((new Date(today) - new Date(saved.lastDate)) / 86400000);
           AppState.streakDays = diff === 1 ? (saved.streakDays || 1) + 1 : 1;
+          AppState.sessionPoints = 0;
         } else {
           AppState.streakDays = saved.streakDays || 1;
+          AppState.sessionPoints = saved.sessionPoints || 0;
         }
         AppState.freshness = saved.freshness || {};
         AppState.mistakes = Array.isArray(saved.mistakes) ? saved.mistakes : [];
         AppState.selectedTiers = saved.selectedTiers || {};
+        AppState.activeScrollId = saved.activeScrollId || null;
+        AppState.ladderStep = typeof saved.ladderStep === 'number' ? saved.ladderStep : 0;
+        AppState.activeMode = saved.activeMode || 'normal';
       } catch (e) {}
     }
 
@@ -138,9 +172,13 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           lastDate: new Date().toISOString().slice(0, 10),
           streakDays: AppState.streakDays,
+          sessionPoints: AppState.sessionPoints,
           freshness: AppState.freshness,
           mistakes: AppState.mistakes,
-          selectedTiers: AppState.selectedTiers
+          selectedTiers: AppState.selectedTiers,
+          activeScrollId: AppState.activeScrollId,
+          ladderStep: AppState.ladderStep,
+          activeMode: AppState.activeMode
         }));
       } catch (e) {}
     }
@@ -155,7 +193,7 @@
           const osc = ctx.createOscillator(), gain = ctx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
-          gain.gain.setValueAtTime(0.16, ctx.currentTime + i * 0.08);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.08);
           gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.25);
           osc.connect(gain); gain.connect(ctx.destination);
           osc.start(ctx.currentTime + i * 0.08);
@@ -167,23 +205,32 @@
     function addPlatformPoints(pts, rsn, stepCompleted = 0) {
       AppState.sessionPoints += pts;
       if (stepCompleted > AppState.ladderStep) AppState.ladderStep = stepCompleted;
-      window.parent.postMessage({
-        type: 'CLASS_PLATFORM_ADD_POINTS',
-        payload: { category: 'academic', points: pts, reason: rsn }
-      }, '*');
+      // 先存檔再 postMessage，徹底解決父平台收到積分重繪 iframe 導致閃退回首頁的問題
+      saveState();
+      updateHeaderUI();
       playSynthChime(pts >= 20);
       const badge = document.createElement('div');
       badge.className = 'float-pts';
       badge.textContent = `✨ +${pts} 靈力｜${rsn}`;
       document.body.appendChild(badge);
-      setTimeout(() => badge.remove(), 1450);
-      updateHeaderUI();
+      setTimeout(() => badge.remove(), 1600);
+      try {
+        window.parent.postMessage({
+          type: 'CLASS_PLATFORM_ADD_POINTS',
+          payload: { category: 'academic', points: pts, reason: rsn }
+        }, '*');
+      } catch (e) {}
     }
 
     function updateHeaderUI() {
       document.getElementById('streakDisplay').textContent = `🔥 連勝天數：${AppState.streakDays} 天`;
-      document.getElementById('pointsDisplay').textContent = `✨ 本次累計靈力積分：${AppState.sessionPoints}`;
+      document.getElementById('pointsDisplay').textContent = `✨ 今日累計靈力：${AppState.sessionPoints}`;
       document.getElementById('mistakeCount').textContent = AppState.mistakes.length;
+      const scId = AppState.activeScrollId || '1';
+      const tier = AppState.selectedTiers[scId] || 1;
+      const cfg = TIER_CONFIG[tier];
+      document.getElementById('activeTierHint').textContent = `當前難度：${cfg.label}（本輪四階合計最高 +${cfg.maxTotal} 分）`;
+      document.getElementById('step3Pts').textContent = `+${cfg.pts} 分`;
       document.querySelectorAll('#ladderSteps .step-node').forEach(el => {
         const s = Number(el.dataset.step);
         el.classList.toggle('done', s <= AppState.ladderStep);
@@ -191,23 +238,28 @@
       });
     }
 
-    function getFreshness(scrollId) {
-      return typeof AppState.freshness[scrollId] === 'number' ? AppState.freshness[scrollId] : 100;
+    // 修復問題 3：未學預設 0%「🔒 尚未修煉」；學完充能 100% 並隨日數自然衰退
+    function getScrollStatus(scrollId) {
+      const rec = AppState.freshness[scrollId];
+      if (rec === undefined || rec === null) {
+        return { learned: false, score: 0, rusted: false };
+      }
+      const baseScore = typeof rec === 'number' ? rec : (rec.score ?? 100);
+      const updatedAt = (typeof rec === 'object' && rec.updatedAt) ? rec.updatedAt : Date.now();
+      const daysElapsed = Math.max(0, Math.floor((Date.now() - updatedAt) / 86400000));
+      const currentScore = Math.max(15, baseScore - daysElapsed * 15);
+      return { learned: true, score: currentScore, rusted: currentScore < 60 };
+    }
+
+    function markScrollMastered(scrollId) {
+      AppState.freshness[scrollId] = { score: 100, updatedAt: Date.now() };
+      saveState();
     }
 
     function setScrollTier(scrollId, tier) {
       AppState.selectedTiers[scrollId] = tier;
-      const cfg = TIER_CONFIG[tier];
-      document.getElementById('activeTierHint').textContent = `當前選定難度：${cfg.label}`;
-      document.getElementById('step3Pts').textContent = `+${cfg.pts}`;
       saveState();
-      renderScrollList();
-    }
-
-    function polishRustedScroll(scrollId, title) {
-      AppState.freshness[scrollId] = 100;
-      saveState();
-      addPlatformPoints(25, `極速除銹重溫：${title}`);
+      updateHeaderUI();
       renderScrollList();
     }
 
@@ -216,681 +268,675 @@
       if (!SCROLL_DATABASE.length) {
         wrap.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">
           <p style="font-size:16px;color:var(--gold);font-weight:700;margin-bottom:6px;">📜 魔導卷軸庫待載入（SCROLL_DATABASE = []）</p>
-          <p style="font-size:13px;">核心狀態框架、三階難度切換、記憶鮮度條與即時加分通訊已就緒，可於後續步驟貼入題型引擎與卷軸數據包。</p>
+          <p style="font-size:13px;">請於下方 [INSERT_SCROLLS_HERE] 貼入卷軸 1–8 數據包。</p>
         </div>`;
         return;
       }
       wrap.innerHTML = SCROLL_DATABASE.map(sc => {
         const tier = AppState.selectedTiers[sc.id] || 1;
-        const fresh = getFreshness(sc.id);
-        const rusted = fresh < 60;
-        return `<article class="scroll-card ${rusted ? 'rusted' : ''}">
+        const cfg = TIER_CONFIG[tier];
+        const st = getScrollStatus(sc.id);
+        let badgeHtml = `<span class="pill">🔒 尚未修煉</span>`;
+        let statusHint = `💡 完成三階修煉即可充能至 100%；日後鮮度跌穿 60% 生銹時，完成除銹快測可獲 +25 分！`;
+        let fillClass = 'unlearned';
+        if (st.learned && !st.rusted) {
+          badgeHtml = `<span class="pill pill-emerald">✨ 記憶充能 (${st.score}%)</span>`;
+          statusHint = `💡 記憶鮮度每日自然減退 15%；跌穿 60% 將觸發「符文生銹」重溫任務！`;
+          fillClass = '';
+        } else if (st.rusted) {
+          badgeHtml = `<span class="pill pill-danger">⚠️ 符文生銹 (${st.score}%)</span>`;
+          statusHint = `⚠️ 距離上次修煉已久，符文記憶衰退！立即完成 3 題除銹快測可恢復 100% 並獲 +25 分！`;
+          fillClass = 'low';
+        }
+        return `<article class="scroll-card ${st.rusted ? 'rusted' : ''}">
           <div style="display:flex;justify-content:space-between;align-items:start;gap:8px;">
             <div>
               <h3 style="font-size:16px;color:var(--gold);">${sc.title || sc.id}</h3>
-              <p style="font-size:13px;color:var(--muted);">${sc.subtitle || ''}</p>
+              <p style="font-size:12px;color:var(--muted);margin-top:2px;">${sc.subtitle || ''}</p>
             </div>
-            <span class="pill" style="font-size:12px;">${rusted ? '⚠️ 符文生銹' : '✨ 符文完好'}</span>
+            ${badgeHtml}
           </div>
           <div class="tier-tabs">
             ${[1, 2, 3].map(t => `<button type="button" class="tier-btn ${tier === t ? 'active' : ''}" onclick="setScrollTier('${sc.id}', ${t})">${TIER_CONFIG[t].label}</button>`).join('')}
           </div>
-          <div class="freshness-wrap">
-            <div style="display:flex;justify-content:space-between;"><span>記憶鮮度條</span><strong>${fresh}%</strong></div>
-            <div class="freshness-track"><div class="freshness-fill ${rusted ? 'low' : ''}" style="width:${fresh}%"></div></div>
+          <div class="reward-breakdown">
+            🎁 <strong>修煉獎勵明細</strong>：秘笈(<strong>+5</strong>) ➔ 實驗(<strong>+10</strong>) ➔ 實戰(<strong>+${cfg.pts}</strong>) ➔ 全對暴擊(<strong>+10</strong>)
           </div>
-          <div style="display:flex;gap:8px;margin-top:auto;">
-            ${rusted ? `<button type="button" class="btn btn-rust" style="flex:1;justify-content:center;" onclick="polishRustedScroll('${sc.id}','${sc.title || sc.id}')">⚠️ 極速除銹重溫 (+25分)</button>` : ''}
-            <button type="button" class="btn btn-emerald" style="flex:1;justify-content:center;" onclick="startScrollSession('${sc.id}')">開始修煉</button>
+          <div class="freshness-wrap">
+            <div style="display:flex;justify-content:space-between;">
+              <span>符文記憶鮮度</span>
+              <strong>${st.learned ? st.score + '%' : '0% (未充能)'}</strong>
+            </div>
+            <div class="freshness-track"><div class="freshness-fill ${fillClass}" style="width:${st.score}%"></div></div>
+            <p style="font-size:11.5px;color:var(--muted);line-height:1.45;">${statusHint}</p>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:auto;flex-wrap:wrap;">
+            ${st.rusted ? `<button type="button" class="btn btn-rust" style="flex:1;justify-content:center;" onclick="startRustPolishSession('${sc.id}')">🛠️ 極速除銹快測 (+25分)</button>` : ''}
+            <button type="button" class="btn btn-emerald" style="flex:1;justify-content:center;" onclick="startScrollSession('${sc.id}', 0)">⚔️ ${st.learned ? '再次修煉' : '開始修煉'}</button>
           </div>
         </article>`;
       }).join('');
     }
 
-    function startScrollSession(scrollId) {
-      AppState.activeScrollId = scrollId;
-      AppState.ladderStep = 0;
+    function startScrollSession(scrollId, resumeStep = 0) {
+      AppState.activeScrollId = String(scrollId);
+      AppState.ladderStep = resumeStep;
+      AppState.activeMode = 'normal';
+      saveState();
+      document.getElementById('scrollList').style.display = 'none';
+      document.getElementById('ladderBar').style.display = 'block';
+      document.getElementById('stageArena').classList.add('open');
       updateHeaderUI();
-      if (typeof window.launchEngineForScroll === 'function') window.launchEngineForScroll(scrollId);
+      if (typeof window.launchEngineForScroll === 'function') {
+        window.launchEngineForScroll(String(scrollId), resumeStep);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // === [INSERT_ENGINE_HERE] 步驟2：5大題型與動態組題引擎貼在此處 ===
-    // ================= 步驟 2：核心教學與 5 大題型動態引擎 =================
-    const EngineRuntime = {
-      scroll: null,
-      tier: 1,
-      stage1Claimed: false,
-      stage2Claimed: false,
-      labClicks: 0,
-      labSlots: [0, 0, 0],
-      quizPool: [],
-      qIndex: 0,
-      hadWrongInCurrentQ: false,
-      perfectCount: 0,
-      reorderPicked: [],
-      reorderPool: [],
-      proofSelectedIdx: null,
-      isMistakeHuntMode: false
+    function startRustPolishSession(scrollId) {
+      AppState.activeScrollId = String(scrollId);
+      AppState.ladderStep = 2;
+      AppState.activeMode = 'rustPolish';
+      saveState();
+      document.getElementById('scrollList').style.display = 'none';
+      document.getElementById('ladderBar').style.display = 'none';
+      document.getElementById('stageArena').classList.add('open');
+      if (typeof window.launchEngineForScroll === 'function') {
+        window.launchEngineForScroll(String(scrollId), 2, 'rustPolish');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function exitScrollSession() {
+      if (typeof window.clearActiveTimers === 'function') window.clearActiveTimers();
+      AppState.activeScrollId = null;
+      AppState.ladderStep = 0;
+      AppState.activeMode = 'normal';
+      saveState();
+      document.getElementById('stageArena').classList.remove('open');
+      document.getElementById('stageArena').innerHTML = '';
+      document.getElementById('ladderBar').style.display = 'none';
+      document.getElementById('scrollList').style.display = 'grid';
+      updateHeaderUI();
+      renderScrollList();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // === [INSERT_ENGINE_HERE] 步驟2：5大題型與動態組題引擎（已整合防閃退與防亂測時限） ===
+    const STAGE_TIMERS = {
+      STAGE1_READ_SEC: 15,      // 階段一：強制靜心閱讀 15 秒
+      STAGE2_MIN_SEC: 10,       // 階段二：最少實驗觀察 10 秒 + 至少點選 2 個不同機關
+      QUESTION_THINK_SEC: 2,    // 階段三：每題開首 2 秒審題保護
+      WRONG_COOLDOWN_SEC: 6     // 階段三：答錯強制冷卻 6 秒閱讀提示，杜絕亂撞選項
     };
 
-    function injectEngineStyles() {
-      if (document.getElementById('rpgEngineStyles')) return;
-      const st = document.createElement('style');
-      st.id = 'rpgEngineStyles';
-      st.textContent = `
-        .eng-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border); }
-        .formula-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#0f172a; border:1px solid var(--border); padding:14px; border-radius:10px; margin:10px 0; }
-        .f-chip { padding:6px 12px; border-radius:8px; font-weight:700; font-size:14px; }
-        .f-gold { background:rgba(245,158,11,.18); border:1px solid var(--gold); color:#fde68a; }
-        .f-emerald { background:rgba(16,185,129,.18); border:1px solid var(--emerald); color:#a7f3d0; }
-        .f-purple { background:rgba(168,85,247,.18); border:1px solid var(--amethyst); color:#e9d5ff; }
-        .f-plus { color:var(--muted); font-weight:800; }
-        .mnemonic-box { background:rgba(168,85,247,.12); border-left:4px solid var(--amethyst); padding:12px 14px; border-radius:8px; margin:12px 0; font-size:14px; }
-        .cmp-grid { display:grid; gap:10px; margin:14px 0; }
-        .cmp-row { background:#0f172a; border:1px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
-        .cmp-wrong { border-left:4px solid var(--danger); }
-        .cmp-right { border-left:4px solid var(--emerald); }
-        .cmp-dse { border-left:4px solid var(--gold); background:rgba(245,158,11,.07); }
-        .lab-box { background:#0f172a; border:1px solid var(--border); border-radius:10px; padding:16px; margin:12px 0; }
-        .lab-preview { font-size:17px; font-weight:700; padding:14px; border-radius:8px; background:rgba(16,185,129,.08); border:1px dashed var(--emerald); margin-top:12px; }
-        .q-stem { font-size:17px; font-weight:600; background:#0f172a; border:1px solid var(--border); padding:16px; border-radius:10px; margin:12px 0; line-height:1.7; }
-        .opt-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-top:12px; }
-        .opt-btn { text-align:left; padding:12px 14px; border-radius:10px; border:1px solid var(--border); background:#273549; color:var(--ink); font:inherit; font-size:15px; cursor:pointer; transition:all .15s; }
-        .opt-btn:hover { border-color:var(--gold); transform:translateY(-1px); }
-        .opt-btn.wrong { border-color:var(--danger); background:rgba(239,68,68,.2); }
-        .opt-btn.correct { border-color:var(--emerald); background:rgba(16,185,129,.22); }
-        .chunk-zone { min-height:54px; padding:10px; border-radius:10px; background:#0f172a; border:1px dashed var(--gold); display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
-        .chunk-pool { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
-        .chunk-chip { padding:7px 13px; border-radius:8px; border:1px solid var(--border); background:#273549; color:var(--ink); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
-        .chunk-chip.placed { background:rgba(245,158,11,.2); border-color:var(--gold); color:#fde68a; }
-        .token-word { display:inline-block; padding:3px 8px; margin:2px; border-radius:6px; border:1px solid transparent; cursor:pointer; transition:all .15s; }
-        .token-word:hover { border-color:var(--gold); background:rgba(245,158,11,.12); }
-        .token-word.selected { border-color:var(--danger); background:rgba(239,68,68,.22); color:#fecaca; font-weight:700; }
-        .kw-flash { background:rgba(245,158,11,.32); color:#fef08a; padding:2px 6px; border-radius:6px; border:1px solid var(--gold); animation:kwPulse .85s ease-in-out infinite alternate; }
-        @keyframes kwPulse { from { box-shadow:0 0 0 rgba(245,158,11,0); } to { box-shadow:0 0 12px rgba(245,158,11,.85); } }
-        .feedback-card { margin-top:14px; padding:14px; border-radius:10px; border:1px solid var(--gold); background:rgba(245,158,11,.1); }
-        .spiral-badge { background:rgba(168,85,247,.22); border:1px solid var(--amethyst); color:#e9d5ff; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; }
-      `;
-      document.head.appendChild(st);
-    }
+    let activeIntervalIds = [];
+    window.clearActiveTimers = function () {
+      activeIntervalIds.forEach(id => clearInterval(id));
+      activeIntervalIds = [];
+    };
 
-    function escHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
-    }
-
-    function shuffleArray(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     function speakEnglish(text) {
       try {
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
-        const clean = String(text).replace(/<[^>]+>/g, '');
-        const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = 'en-GB';
-        utter.rate = 0.95;
-        window.speechSynthesis.speak(utter);
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-GB';
+        u.rate = 0.92;
+        window.speechSynthesis.speak(u);
       } catch (e) {}
     }
 
-    function renderFormulaHtml(scroll) {
-      const f = scroll?.formula;
-      if (Array.isArray(f)) {
-        const colors = ['f-gold', 'f-emerald', 'f-purple'];
-        return `<div class="formula-bar">${f.map((part, idx) => {
-          const obj = typeof part === 'string' ? { text: part } : part;
-          const cls = obj.color ? `f-${obj.color}` : colors[idx % colors.length];
-          return `${idx > 0 ? '<span class="f-plus">＋</span>' : ''}<span class="f-chip ${cls}">${escHtml(obj.text)}</span>`;
-        }).join('')}</div>`;
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
-      if (typeof f === 'string' && f.trim()) {
-        return `<div class="formula-bar"><span class="f-chip f-gold">${escHtml(f)}</span></div>`;
-      }
-      return `<div class="formula-bar"><span class="f-chip f-gold">主語 Subject</span><span class="f-plus">＋</span><span class="f-chip f-emerald">核心動詞結構 Verb Form</span><span class="f-plus">＋</span><span class="f-chip f-purple">時間 / 邏輯標記 Signal</span></div>`;
+      return copy;
     }
 
-    // 輕量級動態詞彙變體生成器（保持單複數主謂一致與時態邏輯）
-    const VARIANT_GROUPS = [
-      ['The boy', 'My sister', 'Leo', 'Our monitor'],
-      ['The students', 'My classmates', 'Those players', 'The apprentices'],
-      ['yesterday', 'last night', 'two days ago'],
-      ['every day', 'every morning', 'on Sundays'],
-      ['since 2022', 'since last summer', 'since April']
-    ];
-
-    function applyDynamicVariant(rawQ) {
-      const q = JSON.parse(JSON.stringify(rawQ));
-      if (q.noVariant) return q;
-      const replaceInStr = (s, from, to) => typeof s === 'string' ? s.split(from).join(to) : s;
-
-      VARIANT_GROUPS.forEach(group => {
-        const hit = group.find(item => (q.prompt && q.prompt.includes(item)) || (q.sentA && q.sentA.includes(item)));
-        if (!hit) return;
-        const replacement = group[Math.floor(Math.random() * group.length)];
-        if (replacement === hit) return;
-
-        ['prompt', 'sentA', 'sentB', 'answer', 'keyword', 'errorWord'].forEach(k => {
-          if (q[k]) q[k] = replaceInStr(q[k], hit, replacement);
-        });
-        ['options', 'chunks', 'tokens', 'correctionOptions'].forEach(k => {
-          if (Array.isArray(q[k])) q[k] = q[k].map(x => replaceInStr(x, hit, replacement));
-        });
-      });
-      return q;
+    function highlightKeywordText(text, keyword) {
+      const safeText = escapeHtml(text);
+      if (!keyword) return safeText;
+      const safeKw = escapeHtml(keyword).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`(${safeKw})`, 'i');
+      return safeText.replace(re, '<span class="kw-flash">$1</span>');
     }
 
-    // 5. 「3新+2舊」螺旋抽題與動態詞彙替換函數
-    function buildQuizPool(scroll, tier) {
-      const extractQs = (sc, targetTier) => {
-        if (!sc) return [];
-        const raw = Array.isArray(sc.questions)
-          ? sc.questions
-          : (sc.questions && Array.isArray(sc.questions[targetTier]) ? sc.questions[targetTier] : []);
-        const exact = raw.filter(q => !q.tier || Number(q.tier) === Number(targetTier));
-        return (exact.length ? exact : raw).map(q => ({ ...q, _scrollId: sc.id, _scrollTitle: sc.title }));
-      };
+    function renderFormulaHtml(formulaArr) {
+      if (!Array.isArray(formulaArr)) return '';
+      const clsMap = { gold: 'chip-gold', emerald: 'chip-emerald', purple: 'chip-purple' };
+      return `<div class="formula-row">${formulaArr.map(f => `<span class="formula-chip ${clsMap[f.color] || 'chip-gold'}">${escapeHtml(f.text)}</span>`).join('')}</div>`;
+    }
 
-      const currentCandidates = shuffleArray(extractQs(scroll, tier));
-      const newThree = currentCandidates.slice(0, 3).map(q => ({ ...applyDynamicVariant(q), isReview: false }));
-
-      // 收集已學舊卷軸題目 + 錯題庫
-      const oldPool = [];
-      SCROLL_DATABASE.forEach(other => {
-        if (other.id !== scroll.id && AppState.freshness[other.id] !== undefined) {
-          extractQs(other, AppState.selectedTiers[other.id] || 1).forEach(q => oldPool.push(q));
-        }
-      });
-      AppState.mistakes.forEach(mq => {
-        if (mq && mq.prompt) oldPool.push(mq);
-      });
-
-      const pickedOld = shuffleArray(oldPool).slice(0, 2).map(q => ({
-        ...applyDynamicVariant(q),
-        isReview: true
-      }));
-
-      const combined = [...newThree, ...pickedOld];
-      // 若首次遊玩尚無舊卷軸或錯題，由當前卷軸補足至 5 題
-      if (combined.length < 5) {
-        const usedPrompts = new Set(combined.map(x => x.prompt));
-        const extra = currentCandidates.filter(x => !usedPrompts.has(x.prompt)).slice(0, 5 - combined.length);
-        extra.forEach(q => combined.push({ ...applyDynamicVariant(q), isReview: false }));
+    window.launchEngineForScroll = function (scrollId, step = 0, mode = AppState.activeMode || 'normal') {
+      window.clearActiveTimers();
+      if (mode === 'mistakeHunt') {
+        renderStage3(null, 'mistakeHunt');
+        return;
       }
-      return combined;
-    }
+      const scroll = SCROLL_DATABASE.find(s => String(s.id) === String(scrollId));
+      if (!scroll) {
+        exitScrollSession();
+        return;
+      }
+      if (mode === 'rustPolish') {
+        renderStage3(scroll, 'rustPolish');
+        return;
+      }
+      if (step <= 0) renderStage1(scroll);
+      else if (step === 1) renderStage2(scroll);
+      else if (step === 2) renderStage3(scroll, 'normal');
+      else renderVictorySummary(scroll, 0, false);
+    };
 
-    // 1. 階段一：魔導秘笈渲染
+    // 【階段一：魔導秘笈研讀（含 15 秒研讀時限）】
     function renderStage1(scroll) {
-      injectEngineStyles();
+      window.clearActiveTimers();
       const arena = document.getElementById('stageArena');
-      arena.classList.add('open');
-
+      const tier = AppState.selectedTiers[scroll.id] || 1;
       const cmp = scroll.comparisons || {};
-      const wrongSent = cmp.wrong || scroll.wrongEx || 'He have finish the quest yesterday.';
-      const rightSent = cmp.right || scroll.rightEx || 'He finished the quest yesterday.';
-      const dseSent = cmp.dse || scroll.dseUpgrade || 'Hardly had he finished the arduous quest when the guild applauded.';
-      const mnemonic = scroll.mnemonic || scroll.cantoneseTip || scroll.rule || '睇清時間關鍵字，先定時態再配主謂一致！';
+      let remain = STAGE_TIMERS.STAGE1_READ_SEC;
 
       arena.innerHTML = `
-        <div class="eng-head">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
           <div>
-            <span class="pill pill-gold">階段一：魔導秘笈領悟 (+5分)</span>
-            <h2 style="font-size:20px;color:var(--gold);margin-top:6px;">📜 ${escHtml(scroll.title)}</h2>
+            <span class="pill pill-gold">階段一：魔導秘笈研讀（完成可得 +5 分）</span>
+            <h2 style="font-size:20px;color:var(--gold);margin-top:8px;">${escapeHtml(scroll.title)} — ${TIER_CONFIG[tier].label}</h2>
           </div>
-          <button type="button" class="btn" id="btnExitArena">返回卷軸庫</button>
+          <button type="button" class="btn" id="btnBackLobby1">⬅️ 返回卷軸大廳</button>
         </div>
-
-        <h3 style="font-size:14px;color:var(--muted);">🎨 雙重編碼魔導公式卡</h3>
-        ${renderFormulaHtml(scroll)}
-
-        <div class="mnemonic-box">
-          <strong style="color:#d8b4fe;">🗣️ 廣東話破題口訣：</strong>
-          <span>${escHtml(mnemonic)}</span>
+        ${renderFormulaHtml(scroll.formula)}
+        <div style="background:rgba(168,85,247,.12);border-left:4px solid var(--amethyst);padding:12px 14px;border-radius:8px;margin:12px 0;">
+          <strong style="color:#e9d5ff;">🗣️ 廣東話破題口訣：</strong>
+          <p style="margin-top:4px;font-size:15px;">${escapeHtml(scroll.mnemonic)}</p>
         </div>
-
-        <h3 style="font-size:14px;color:var(--muted);margin-top:14px;">⚔️ 正誤對比與 DSE 奪星升級句</h3>
-        <div class="cmp-grid">
-          <div class="cmp-row cmp-wrong">
-            <div><div style="font-size:12px;color:#fca5a5;font-weight:700;">❌ 常見語法陷阱</div><div>${escHtml(wrongSent)}</div></div>
-            <button type="button" class="btn speak-btn" data-say="${escHtml(wrongSent)}">🔊 朗讀</button>
+        <div class="cmp-box">
+          <div style="color:#fca5a5;">❌ <strong>常見港式病句：</strong>${escapeHtml(cmp.wrong || '')}</div>
+          <div style="color:#6ee7b7;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span>✅ <strong>正確地道句型：</strong>${escapeHtml(cmp.right || '')}</span>
+            <button type="button" class="btn" id="btnSpeakRight" style="padding:4px 10px;font-size:12px;">🔊 朗讀正確句</button>
           </div>
-          <div class="cmp-row cmp-right">
-            <div><div style="font-size:12px;color:#6ee7b7;font-weight:700;">✅ 標準正確句式</div><div>${escHtml(rightSent)}</div></div>
-            <button type="button" class="btn speak-btn" data-say="${escHtml(rightSent)}">🔊 朗讀</button>
-          </div>
-          <div class="cmp-row cmp-dse">
-            <div><div style="font-size:12px;color:var(--gold);font-weight:700;">🌟 HKDSE Writing 升級示範</div><div>${escHtml(dseSent)}</div></div>
-            <button type="button" class="btn speak-btn" data-say="${escHtml(dseSent)}">🔊 朗讀</button>
+          <div style="color:#fde68a;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span>🌟 <strong>HKDSE 奪星升級句：</strong>${escapeHtml(cmp.dse || '')}</span>
+            <button type="button" class="btn btn-purple" id="btnSpeakDse" style="padding:4px 10px;font-size:12px;">🔊 朗讀奪星句</button>
           </div>
         </div>
-
-        <div style="display:flex;justify-content:flex-end;margin-top:16px;">
-          <button type="button" class="btn btn-gold" id="btnFinishStage1">✨ 領悟秘笈 (+5分) ➡️ 進入符文實驗室</button>
+        <div style="margin-top:18px;display:flex;justify-content:flex-end;">
+          <button type="button" class="btn btn-emerald" id="btnFinishStage1" disabled>
+            ⏳ 請細閱秘笈與例句（${remain} 秒後解鎖 +5 分）
+          </button>
         </div>
       `;
 
-      arena.querySelectorAll('.speak-btn').forEach(btn => {
-        btn.onclick = () => speakEnglish(btn.dataset.say);
-      });
-      document.getElementById('btnExitArena').onclick = () => arena.classList.remove('open');
-      document.getElementById('btnFinishStage1').onclick = () => {
-        if (!EngineRuntime.stage1Claimed) {
-          EngineRuntime.stage1Claimed = true;
-          addPlatformPoints(5, `完成階段一秘笈：${scroll.title}`, 1);
+      document.getElementById('btnBackLobby1').onclick = exitScrollSession;
+      document.getElementById('btnSpeakRight').onclick = () => speakEnglish(cmp.right || '');
+      document.getElementById('btnSpeakDse').onclick = () => speakEnglish(cmp.dse || '');
+
+      const btnNext = document.getElementById('btnFinishStage1');
+      const timerId = setInterval(() => {
+        remain--;
+        if (remain > 0) {
+          btnNext.textContent = `⏳ 請細閱秘笈與例句（${remain} 秒後解鎖 +5 分）`;
+        } else {
+          clearInterval(timerId);
+          btnNext.disabled = false;
+          btnNext.textContent = `✅ 我已讀懂秘笈（立即領取 +5 分 ➡️ 進入階段二）`;
         }
+      }, 1000);
+      activeIntervalIds.push(timerId);
+
+      btnNext.onclick = () => {
+        if (btnNext.disabled) return;
+        btnNext.disabled = true;
+        window.clearActiveTimers();
+        addPlatformPoints(5, `${scroll.title}：完成階段一秘笈研讀`, 1);
         renderStage2(scroll);
       };
-      arena.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    // 2. 階段二：符文共鳴互動實驗室
+    // 【階段二：符文共鳴互動實驗室（需探索至少 2 個不同機關 + 10 秒觀察時限）】
     function renderStage2(scroll) {
-      injectEngineStyles();
+      window.clearActiveTimers();
       const arena = document.getElementById('stageArena');
-      const lab = scroll.lab || {};
+      const lab = scroll.lab || { instruction: '', modes: [] };
+      const modes = lab.modes || [];
+      const exploredSet = new Set();
+      let remainSec = STAGE_TIMERS.STAGE2_MIN_SEC;
 
-      // 支援自訂 lab.modes (陣列) 或預設主語/時態/複句三合一切換器
-      const defaultModes = [
-        { label: '切換主語 (單數)', tag: '主語共鳴', sentence: 'The young apprentice practices magic diligently every evening.', note: '第三人稱單數現在式：動詞加 -s' },
-        { label: '切換主語 (複數)', tag: '主語共鳴', sentence: 'The young apprentices practice magic diligently every evening.', note: '複數主語：動詞保持原形' },
-        { label: '切換時態 (過去)', tag: '時態共鳴', sentence: 'The young apprentices practiced magic diligently last night.', note: '過去時間標記 last night：轉用過去式 -ed' },
-        { label: '合成高階複句', tag: '複句共鳴', sentence: 'Although the spell was complex, the apprentices practiced it diligently until they succeeded.', note: '以 Although + until 將簡單句升級為 DSE 讓步時間複句' }
-      ];
-      const modes = Array.isArray(lab.modes) && lab.modes.length ? lab.modes : defaultModes;
-      let activeIdx = 0;
-
-      const renderLabView = () => {
-        const cur = modes[activeIdx] || modes[0];
-        const unlocked = EngineRuntime.labClicks >= 2;
-        arena.innerHTML = `
-          <div class="eng-head">
-            <div>
-              <span class="pill pill-purple">階段二：符文共鳴互動實驗室 (+10分)</span>
-              <h2 style="font-size:19px;color:var(--gold);margin-top:6px;">⚗️ ${escHtml(scroll.title)} — 結構變換觀測</h2>
-            </div>
-            <span class="pill ${unlocked ? 'pill-gold' : ''}">互動進度：${Math.min(EngineRuntime.labClicks, 2)} / 2 次</span>
+      arena.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <span class="pill pill-purple">階段二：符文共鳴互動實驗室（完成可得 +10 分）</span>
+            <h2 style="font-size:19px;color:var(--gold);margin-top:8px;">🔬 ${escapeHtml(scroll.title)}</h2>
           </div>
+          <button type="button" class="btn" id="btnBackLobby2">⬅️ 返回卷軸大廳</button>
+        </div>
+        <p style="color:#cbd5e1;font-size:14px;margin-bottom:12px;">${escapeHtml(lab.instruction)}（請點擊切換<strong>至少 2 個不同機關</strong>並細心觀察變化）</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" id="labModeBtns">
+          ${modes.map((m, idx) => `<button type="button" class="btn" data-idx="${idx}">🔮 ${escapeHtml(m.label)}</button>`).join('')}
+        </div>
+        <div id="labDisplayBox" style="background:rgba(15,23,42,.8);border:1px solid var(--gold);border-radius:10px;padding:16px;min-height:96px;">
+          <p style="color:var(--muted);font-size:14px;">👆 請點擊上方任一符文機關開始觀測句子變形！</p>
+        </div>
+        <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <span id="labProgressHint" style="font-size:13px;color:var(--muted);">已探索不同機關：0 / 2 個</span>
+          <button type="button" class="btn btn-emerald" id="btnFinishStage2" disabled>
+            ⏳ 請探索至少 2 個不同機關並觀察（剩餘 ${remainSec} 秒）
+          </button>
+        </div>
+      `;
 
-          <p style="font-size:14px;color:var(--muted);">${escHtml(lab.instruction || '請點擊下方不同符文機關（切換主語／時態／合成複句），觀察句子結構變化滿 2 次即可解鎖實戰！')}</p>
+      document.getElementById('btnBackLobby2').onclick = exitScrollSession;
+      const btnNext = document.getElementById('btnFinishStage2');
+      const hintEl = document.getElementById('labProgressHint');
+      const boxEl = document.getElementById('labDisplayBox');
 
-          <div class="lab-box">
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              ${modes.map((m, idx) => `
-                <button type="button" class="btn ${idx === activeIdx ? 'btn-purple' : ''} lab-switch-btn" data-idx="${idx}">
-                  🔮 ${escHtml(m.label)}
-                </button>
-              `).join('')}
-            </div>
-
-            <div class="lab-preview">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-                <span>${escHtml(cur.sentence)}</span>
-                <button type="button" class="btn" id="btnLabSpeak">🔊</button>
-              </div>
-              <div style="font-size:13px;color:#fde68a;font-weight:500;margin-top:8px;">💡 語法解析：${escHtml(cur.note || '')}</div>
-            </div>
-          </div>
-
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
-            <button type="button" class="btn" id="btnBackS1">⬅️ 重溫秘笈</button>
-            <button type="button" class="btn ${unlocked ? 'btn-emerald' : ''}" id="btnGoStage3" ${unlocked ? '' : 'disabled style="opacity:.5;cursor:not-allowed;"'}>
-              ${unlocked ? '⚔️ 進入階段三實戰試煉 ➡️' : `🔒 再點擊 ${2 - EngineRuntime.labClicks} 次機關解鎖實戰`}
-            </button>
-          </div>
-        `;
-
-        document.getElementById('btnLabSpeak').onclick = () => speakEnglish(cur.sentence);
-        document.getElementById('btnBackS1').onclick = () => renderStage1(scroll);
-        arena.querySelectorAll('.lab-switch-btn').forEach(btn => {
-          btn.onclick = () => {
-            activeIdx = Number(btn.dataset.idx);
-            EngineRuntime.labClicks += 1;
-            if (EngineRuntime.labClicks >= 2 && !EngineRuntime.stage2Claimed) {
-              EngineRuntime.stage2Claimed = true;
-              addPlatformPoints(10, `完成階段二符文共鳴：${scroll.title}`, 2);
-            } else {
-              playSynthChime(false);
-            }
-            renderLabView();
-          };
-        });
-        const goBtn = document.getElementById('btnGoStage3');
-        if (unlocked) {
-          goBtn.onclick = () => {
-            EngineRuntime.isMistakeHuntMode = false;
-            EngineRuntime.quizPool = buildQuizPool(scroll, EngineRuntime.tier);
-            EngineRuntime.qIndex = 0;
-            EngineRuntime.perfectCount = 0;
-            renderStage3(scroll);
-          };
+      function updateStage2UnlockState() {
+        const enoughClicks = exploredSet.size >= Math.min(2, modes.length);
+        hintEl.textContent = `已探索不同機關：${exploredSet.size} / ${Math.min(2, modes.length)} 個`;
+        if (enoughClicks && remainSec <= 0) {
+          btnNext.disabled = false;
+          btnNext.textContent = `✅ 完成共鳴實驗（立即領取 +10 分 ➡️ 進入階段三實戰）`;
+        } else if (!enoughClicks) {
+          btnNext.disabled = true;
+          btnNext.textContent = `🔒 請先點擊至少 ${Math.min(2, modes.length)} 個不同機關${remainSec > 0 ? `（觀察倒數 ${remainSec}s）` : ''}`;
+        } else {
+          btnNext.disabled = true;
+          btnNext.textContent = `⏳ 請細閱句子結構變化（${remainSec} 秒後解鎖 +10 分）`;
         }
-      };
+      }
 
-      renderLabView();
+      document.querySelectorAll('#labModeBtns button').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.idx);
+          const m = modes[idx];
+          if (!m) return;
+          exploredSet.add(idx);
+          document.querySelectorAll('#labModeBtns button').forEach(b => b.classList.remove('btn-gold'));
+          btn.classList.add('btn-gold');
+          boxEl.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <p style="font-size:17px;font-weight:700;color:#fde68a;">${escapeHtml(m.sentence)}</p>
+              <button type="button" class="btn" id="btnSpeakLab" style="padding:4px 10px;font-size:12px;">🔊 朗讀</button>
+            </div>
+            <p style="font-size:13.5px;color:#6ee7b7;margin-top:8px;">💡 解析：${escapeHtml(m.note)}</p>
+          `;
+          document.getElementById('btnSpeakLab').onclick = () => speakEnglish(m.sentence);
+          updateStage2UnlockState();
+        };
+      });
+
+      const timerId = setInterval(() => {
+        remainSec = Math.max(0, remainSec - 1);
+        updateStage2UnlockState();
+        if (remainSec <= 0 && exploredSet.size >= Math.min(2, modes.length)) {
+          clearInterval(timerId);
+        }
+      }, 1000);
+      activeIntervalIds.push(timerId);
+
+      btnNext.onclick = () => {
+        if (btnNext.disabled) return;
+        btnNext.disabled = true;
+        window.clearActiveTimers();
+        addPlatformPoints(10, `${scroll.title}：完成階段二互動實驗`, 2);
+        renderStage3(scroll, 'normal');
+      };
     }
 
-    // 4. 防挫敗即時教學回饋與錯題記錄
-    function recordMistake(q) {
-      if (!q || !q.prompt) return;
-      const exists = AppState.mistakes.some(m => m.prompt === q.prompt);
-      if (!exists) {
-        AppState.mistakes.push({ ...q, isReview: true });
+    // 輕量語法安全動態變體生成器（單複數同組替換，絕不破壞動詞一致性）
+    function applyDynamicVariant(rawQ) {
+      const q = JSON.parse(JSON.stringify(rawQ));
+      if (q.noVariant || q.type !== 'mc') return q;
+      const singularPool = ['The boy', 'My brother', 'Our monitor'];
+      const pluralPool = ['The students', 'My classmates', 'The teenagers'];
+      if (q.prompt && q.prompt.includes('The boy') && (!q.keyword || !q.keyword.includes('The boy'))) {
+        const pick = singularPool[Math.floor(Math.random() * singularPool.length)];
+        q.prompt = q.prompt.replace('The boy', pick);
+      } else if (q.prompt && q.prompt.includes('The students') && (!q.keyword || !q.keyword.includes('The students'))) {
+        const pick = pluralPool[Math.floor(Math.random() * pluralPool.length)];
+        q.prompt = q.prompt.replace('The students', pick);
+      }
+      return q;
+    }
+
+    function buildQuizPool(scrollId, tier, mode = 'normal') {
+      if (mode === 'mistakeHunt') {
+        return shuffleArray(AppState.mistakes).slice(0, 5).map(m => ({ ...m, isReview: true }));
+      }
+      const currScroll = SCROLL_DATABASE.find(s => String(s.id) === String(scrollId));
+      const tierQuestions = (currScroll && currScroll.questions && currScroll.questions[tier]) ? currScroll.questions[tier] : [];
+      if (mode === 'rustPolish') {
+        return shuffleArray(tierQuestions).slice(0, 3).map(q => ({
+          ...applyDynamicVariant(q),
+          sourceScrollId: String(scrollId),
+          isReview: false
+        }));
+      }
+      // 3 題當前卷軸新題 + 2 題舊卷軸/錯題庫螺旋重溫題
+      const newPicked = shuffleArray(tierQuestions).slice(0, 3).map(q => ({
+        ...applyDynamicVariant(q),
+        sourceScrollId: String(scrollId),
+        isReview: false
+      }));
+
+      const oldCandidates = [];
+      AppState.mistakes.forEach(m => {
+        if (String(m.sourceScrollId) !== String(scrollId)) oldCandidates.push({ ...m, isReview: true });
+      });
+      SCROLL_DATABASE.forEach(sc => {
+        if (String(sc.id) !== String(scrollId) && getScrollStatus(sc.id).learned) {
+          const t = AppState.selectedTiers[sc.id] || 1;
+          ((sc.questions && sc.questions[t]) || []).forEach(oq => {
+            oldCandidates.push({ ...applyDynamicVariant(oq), sourceScrollId: String(sc.id), isReview: true });
+          });
+        }
+      });
+
+      let reviewPicked = shuffleArray(oldCandidates).slice(0, 2);
+      if (reviewPicked.length < 2) {
+        const usedPrompts = new Set(newPicked.map(x => x.prompt || x.sentA));
+        const extraCurr = shuffleArray(tierQuestions.filter(x => !usedPrompts.has(x.prompt || x.sentA)))
+          .slice(0, 2 - reviewPicked.length)
+          .map(q => ({ ...applyDynamicVariant(q), sourceScrollId: String(scrollId), isReview: false }));
+        reviewPicked = reviewPicked.concat(extraCurr);
+      }
+      return [...newPicked, ...reviewPicked];
+    }
+
+    function recordMistake(qObj) {
+      const key = qObj.prompt || (qObj.sentA + '|' + qObj.sentB);
+      if (!AppState.mistakes.some(m => (m.prompt || (m.sentA + '|' + m.sentB)) === key)) {
+        AppState.mistakes.push(qObj);
         saveState();
         updateHeaderUI();
       }
     }
 
-    function highlightKeywordInText(text, keyword) {
-      const safeText = escHtml(text);
-      if (!keyword) return safeText;
-      const safeKw = escHtml(keyword);
-      if (!safeKw.trim()) return safeText;
-      return safeText.split(safeKw).join(`<mark class="kw-flash">${safeKw}</mark>`);
+    function removeMistakeIfSolved(qObj) {
+      const key = qObj.prompt || (qObj.sentA + '|' + qObj.sentB);
+      const before = AppState.mistakes.length;
+      AppState.mistakes = AppState.mistakes.filter(m => (m.prompt || (m.sentA + '|' + m.sentB)) !== key);
+      if (AppState.mistakes.length !== before) {
+        saveState();
+        updateHeaderUI();
+      }
     }
 
-    // 3. 階段三：5大題型通用渲染與判題引擎
-    function renderStage3(scroll) {
-      injectEngineStyles();
+    // 【階段三：5 大題型判題引擎（含 2 秒審題鎖 + 答錯 6 秒冷卻防亂撞）】
+    function renderStage3(scroll, mode = 'normal') {
+      window.clearActiveTimers();
       const arena = document.getElementById('stageArena');
-      arena.classList.add('open');
+      const tier = scroll ? (AppState.selectedTiers[scroll.id] || 1) : 1;
+      const cfg = TIER_CONFIG[tier];
+      const pool = buildQuizPool(scroll ? scroll.id : null, tier, mode);
 
-      const pool = EngineRuntime.quizPool;
       if (!pool.length) {
-        arena.innerHTML = `<div class="empty-box"><p>⚠️ 此卷軸暫無題目數據，請先於步驟 3–10 貼入卷軸題庫。</p></div>`;
+        arena.innerHTML = `<p style="color:var(--muted);">目前沒有待處理的題目！</p><button type="button" class="btn" style="margin-top:12px;" onclick="exitScrollSession()">返回大廳</button>`;
         return;
       }
 
-      if (EngineRuntime.qIndex >= pool.length) {
-        finishStage3Summary(scroll);
-        return;
-      }
+      let qIdx = 0;
+      let allFirstTryCorrect = true;
 
-      const q = pool[EngineRuntime.qIndex];
-      EngineRuntime.hadWrongInCurrentQ = false;
-      EngineRuntime.proofSelectedIdx = null;
+      function renderCurrentQuestion() {
+        window.clearActiveTimers();
+        const q = pool[qIdx];
+        const refScroll = SCROLL_DATABASE.find(s => String(s.id) === String(q.sourceScrollId)) || scroll || SCROLL_DATABASE[0];
+        let hadWrongThisQ = false;
+        let showKwHighlight = false;
+        let reorderSelected = [];
+        let reorderRemaining = q.type === 'reorder' ? shuffleArray(q.chunks || []) : [];
+        let proofClickedToken = null;
+        const shuffledMcOpts = (q.type === 'mc' || q.type === 'combine') ? shuffleArray(q.options || []) : [];
+        const shuffledProofOpts = q.type === 'proofread' ? shuffleArray(q.correctionOptions || []) : [];
 
-      if (q.type === 'reorder' || (q.type === 'combine' && Array.isArray(q.chunks))) {
-        const baseChunks = Array.isArray(q.chunks) ? q.chunks : String(q.answer).split(' ');
-        EngineRuntime.reorderPicked = [];
-        EngineRuntime.reorderPool = shuffleArray(baseChunks.map((text, idx) => ({ id: idx, text })));
-      }
+        let lockSeconds = STAGE_TIMERS.QUESTION_THINK_SEC;
+        let isCoolingDownWrong = false;
+        let lastFeedbackHtml = '';
 
-      drawCurrentQuestion(scroll, q, false);
-    }
+        function paintQuestionUI() {
+          const headerBadge = mode === 'rustPolish'
+            ? `<span class="pill pill-danger">🛠️ 極速除銹快測（完成 3 題恢復 100% 鮮度及 +25 分）</span>`
+            : mode === 'mistakeHunt'
+              ? `<span class="pill pill-danger">🔥 錯題狩獵營地（答對即清除錯題並獲 +15 分）</span>`
+              : `<span class="pill pill-emerald">階段三：實戰闖關（通關 +${cfg.pts} 分｜首次全對額外暴擊 +10 分）</span>`;
 
-    function drawCurrentQuestion(scroll, q, showErrorHint) {
-      const arena = document.getElementById('stageArena');
-      const total = EngineRuntime.quizPool.length;
-      const stepNum = EngineRuntime.qIndex + 1;
-      const stemHtml = showErrorHint ? highlightKeywordInText(q.prompt, q.keyword) : escHtml(q.prompt);
-      const refScroll = SCROLL_DATABASE.find(s => s.id === q._scrollId) || scroll;
+          const reviewTag = q.isReview ? `<span class="pill pill-purple" style="margin-left:6px;">⚡ 舊符文突擊共鳴</span>` : '';
+          const rawTitle = q.type === 'combine'
+            ? `句子 A：${q.sentA} ／ 句子 B：${q.sentB}`
+            : q.prompt;
+          const titleHtml = showKwHighlight ? highlightKeywordText(rawTitle, q.keyword) : escapeHtml(rawTitle);
 
-      let interactionHtml = '';
+          let interactionHtml = '';
+          const disabledAttr = lockSeconds > 0 ? 'disabled' : '';
 
-      if (q.type === 'mc' || (q.type === 'combine' && !Array.isArray(q.chunks))) {
-        const opts = q._shuffledOpts || (q._shuffledOpts = shuffleArray(q.options || []));
-        const combineHeader = q.type === 'combine' && (q.sentA || q.sentB)
-          ? `<div style="font-size:14px;color:#cbd5e1;margin-bottom:8px;">🔗 句一：${escHtml(q.sentA || '')}<br>🔗 句二：${escHtml(q.sentB || '')}</div>`
-          : '';
-        interactionHtml = `
-          ${combineHeader}
-          <div class="opt-grid">
-            ${opts.map((opt, i) => `<button type="button" class="opt-btn mc-choice" data-idx="${i}">${escHtml(opt)}</button>`).join('')}
-          </div>
-        `;
-      } else if (q.type === 'truefalse') {
-        interactionHtml = `
-          <div class="opt-grid">
-            <button type="button" class="opt-btn tf-choice" data-val="true">✅ 正確無誤 (True)</button>
-            <button type="button" class="opt-btn tf-choice" data-val="false">❌ 語法有誤 (False)</button>
-          </div>
-        `;
-      } else if (q.type === 'reorder' || (q.type === 'combine' && Array.isArray(q.chunks))) {
-        const combineHeader = q.type === 'combine' && (q.sentA || q.sentB)
-          ? `<div style="font-size:14px;color:#cbd5e1;margin-bottom:8px;">🔗 將兩句合併為高階複句：${escHtml(q.sentA || '')} ／ ${escHtml(q.sentB || '')}</div>`
-          : '';
-        interactionHtml = `
-          ${combineHeader}
-          <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">👇 點擊下方詞塊拼出正確句子（點擊已排詞塊可退回）：</div>
-          <div class="chunk-zone" id="reorderZone">
-            ${EngineRuntime.reorderPicked.length
-              ? EngineRuntime.reorderPicked.map((c, i) => `<button type="button" class="chunk-chip placed" data-ret="${i}">${escHtml(c.text)}</button>`).join('')
-              : '<span style="color:var(--muted);font-size:13px;">（請按順序點擊下方詞塊置入此處）</span>'}
-          </div>
-          <div class="chunk-pool" id="reorderPool">
-            ${EngineRuntime.reorderPool.map((c, i) => `<button type="button" class="chunk-chip" data-pick="${i}">${escHtml(c.text)}</button>`).join('')}
-          </div>
-          <button type="button" class="btn btn-gold" id="btnSubmitReorder">✨ 施放語法檢定</button>
-        `;
-      } else if (q.type === 'proofread') {
-        const tokens = Array.isArray(q.tokens) ? q.tokens : String(q.prompt).split(' ');
-        const fixes = q._shuffledFixes || (q._shuffledFixes = shuffleArray(q.correctionOptions || [q.answer]));
-        interactionHtml = `
-          <div style="font-size:13px;color:var(--muted);margin-bottom:6px;">步驟 1：點擊句子中有語法錯誤的詞塊：</div>
-          <div class="q-stem" style="margin-top:0;">
-            ${tokens.map((tk, idx) => `<span class="token-word ${EngineRuntime.proofSelectedIdx === idx ? 'selected' : ''}" data-tk="${idx}">${escHtml(tk)}</span>`).join(' ')}
-          </div>
-          ${EngineRuntime.proofSelectedIdx !== null ? `
-            <div style="font-size:13px;color:var(--gold);margin:10px 0 6px;">步驟 2：選擇正確的修正符文：</div>
-            <div class="opt-grid">
-              ${fixes.map((fx, i) => `<button type="button" class="opt-btn proof-fix" data-idx="${i}">${escHtml(fx)}</button>`).join('')}
-            </div>
-          ` : ''}
-        `;
-      }
-
-      const typeLabels = { mc: '四選一魔導填空', reorder: '詞塊重組法陣', proofread: '語法除錯狩獵', combine: '高階複句鍊成', truefalse: '正誤快問快答' };
-
-      arena.innerHTML = `
-        <div class="eng-head">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-            <span class="pill pill-gold">試煉進度：${stepNum} / ${total}</span>
-            <span class="pill">${typeLabels[q.type] || '語法實戰'}</span>
-            ${q.isReview ? '<span class="spiral-badge">⚡ 舊符文突擊共鳴</span>' : ''}
-          </div>
-          <button type="button" class="btn" id="btnSpeakStem">🔊 朗讀題目</button>
-        </div>
-
-        ${q.type !== 'proofread' ? `<div class="q-stem">${stemHtml}</div>` : (showErrorHint && q.keyword ? `<div style="font-size:13px;margin-bottom:8px;">🔑 破題線索：<mark class="kw-flash">${escHtml(q.keyword)}</mark></div>` : '')}
-
-        <div id="interactionMount">${interactionHtml}</div>
-
-        <div id="feedbackMount">
-          ${showErrorHint ? `
-            <div class="feedback-card">
-              <div style="color:#fde68a;font-weight:700;margin-bottom:6px;">🛡️ 防挫敗魔導護盾啟動（答錯不扣分，請觀察線索後重試！）</div>
-              <p style="font-size:14px;margin-bottom:8px;">💡 <strong>廣東話破題提示：</strong>${escHtml(q.hint || '留意閃爍緊嘅時間／結構關鍵字，對照下面公式卡再揀一次！')}</p>
-              ${renderFormulaHtml(refScroll)}
-            </div>
-          ` : ''}
-        </div>
-      `;
-
-      document.getElementById('btnSpeakStem').onclick = () => speakEnglish(q.prompt || q.sentA || '');
-
-      const handleJudge = (isCorrect, clickedBtn) => {
-        if (isCorrect) {
-          if (clickedBtn) clickedBtn.classList.add('correct');
-          if (!EngineRuntime.hadWrongInCurrentQ) EngineRuntime.perfectCount += 1;
-          if (EngineRuntime.isMistakeHuntMode) {
-            AppState.mistakes = AppState.mistakes.filter(m => m.prompt !== q.prompt);
-            saveState();
-            updateHeaderUI();
-          }
-          playSynthChime(false);
-          const mount = document.getElementById('feedbackMount');
-          mount.innerHTML = `
-            <div class="feedback-card" style="border-color:var(--emerald);background:rgba(16,185,129,.12);">
-              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-                <div>
-                  <strong style="color:#6ee7b7;">✅ 符文共鳴成功！</strong>
-                  <div style="font-size:13px;color:#cbd5e1;margin-top:4px;">${escHtml(q.explanation || q.hint || '語法結構完全準確！')}</div>
+          if (q.type === 'mc' || q.type === 'combine') {
+            interactionHtml = `<div class="opt-grid">
+              ${shuffledMcOpts.map((opt, idx) => `<button type="button" class="opt-btn" data-opt="${idx}" ${disabledAttr}>${escapeHtml(opt)}</button>`).join('')}
+            </div>`;
+          } else if (q.type === 'truefalse') {
+            interactionHtml = `<div class="opt-grid" style="grid-template-columns:1fr 1fr;">
+              <button type="button" class="opt-btn" data-tf="true" style="text-align:center;font-weight:700;" ${disabledAttr}>⭕ 正確 (True)</button>
+              <button type="button" class="opt-btn" data-tf="false" style="text-align:center;font-weight:700;" ${disabledAttr}>❌ 錯誤 (False)</button>
+            </div>`;
+          } else if (q.type === 'reorder') {
+            interactionHtml = `
+              <p style="font-size:13px;color:var(--muted);margin-top:8px;">👇 點擊詞塊拼出正確句子（點擊上方已選詞塊可退回）：</p>
+              <div class="chunk-slot" id="reorderSlot">
+                ${reorderSelected.length
+                  ? reorderSelected.map((c, i) => `<button type="button" class="chunk-btn" data-ret="${i}" ${disabledAttr}>${escapeHtml(c)}</button>`).join('')
+                  : `<span style="font-size:13px;color:var(--muted);">（請依序點擊下方詞塊組句）</span>`}
+              </div>
+              <div class="chunk-pool" id="reorderPool">
+                ${reorderRemaining.map((c, i) => `<button type="button" class="chunk-btn" data-pick="${i}" ${disabledAttr}>${escapeHtml(c)}</button>`).join('')}
+              </div>
+              <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+                <button type="button" class="btn btn-gold" id="btnSubmitReorder" ${(lockSeconds > 0 || reorderRemaining.length > 0) ? 'disabled' : ''}>✨ 施放重組咒語</button>
+              </div>
+            `;
+          } else if (q.type === 'proofread') {
+            interactionHtml = `
+              <p style="font-size:13px;color:var(--muted);margin-top:8px;">🔍 第一步：點擊句中有語法錯誤的詞塊：</p>
+              <div class="chunk-pool" id="proofTokens">
+                ${(q.tokens || []).map((tk, i) => `<button type="button" class="chunk-btn" style="${proofClickedToken === tk ? 'border-color:var(--gold);background:rgba(245,158,11,.25);' : ''}" data-tk="${i}" ${disabledAttr}>${escapeHtml(tk)}</button>`).join('')}
+              </div>
+              ${proofClickedToken === q.errorWord ? `
+                <p style="font-size:13px;color:#6ee7b7;margin-top:12px;">✅ 成功鎖定錯誤「${escapeHtml(q.errorWord)}」！第二步：請選擇正確修正：</p>
+                <div class="opt-grid">
+                  ${shuffledProofOpts.map((opt, idx) => `<button type="button" class="opt-btn" data-proofopt="${idx}" ${disabledAttr}>${escapeHtml(opt)}</button>`).join('')}
                 </div>
-                <button type="button" class="btn btn-emerald" id="btnNextQ">${stepNum < total ? '下一題 ➡️' : '🏆 完成試煉結算'}</button>
+              ` : ''}
+            `;
+          }
+
+          const lockBannerHtml = lockSeconds > 0
+            ? `<div class="cooldown-banner">${isCoolingDownWrong
+                ? `🛑 答錯冷卻鎖定中（剩餘 ${lockSeconds} 秒）：請先細閱下方廣東話提示與閃爍關鍵字，切勿亂撞選項！`
+                : `⏳ 審題保護中（${lockSeconds} 秒後開放作答）：請先看清句子結構與時間路牌...`}</div>`
+            : '';
+
+          arena.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+              <div>${headerBadge}${reviewTag}</div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="pill">進度：${qIdx + 1} / ${pool.length}</span>
+                <button type="button" class="btn" id="btnExitStage3">⬅️ 離開</button>
               </div>
             </div>
+            <div style="background:rgba(15,23,42,.65);border:1px solid var(--border);border-radius:10px;padding:16px;">
+              <p style="font-size:17px;font-weight:700;line-height:1.6;">${titleHtml}</p>
+              ${lockBannerHtml}
+              ${interactionHtml}
+              ${lastFeedbackHtml}
+            </div>
           `;
-          document.getElementById('btnNextQ').onclick = () => {
-            EngineRuntime.qIndex += 1;
-            renderStage3(scroll);
-          };
-        } else {
-          if (clickedBtn) clickedBtn.classList.add('wrong');
-          EngineRuntime.hadWrongInCurrentQ = true;
-          recordMistake(q);
-          setTimeout(() => drawCurrentQuestion(scroll, q, true), 260);
+
+          document.getElementById('btnExitStage3').onclick = exitScrollSession;
+
+          if (q.type === 'mc' || q.type === 'combine') {
+            arena.querySelectorAll('[data-opt]').forEach(btn => {
+              btn.onclick = () => checkUserAnswer(shuffledMcOpts[Number(btn.dataset.opt)]);
+            });
+          } else if (q.type === 'truefalse') {
+            arena.querySelectorAll('[data-tf]').forEach(btn => {
+              btn.onclick = () => checkUserAnswer(btn.dataset.tf === 'true');
+            });
+          } else if (q.type === 'reorder') {
+            arena.querySelectorAll('[data-pick]').forEach(btn => {
+              btn.onclick = () => {
+                const idx = Number(btn.dataset.pick);
+                reorderSelected.push(reorderRemaining[idx]);
+                reorderRemaining.splice(idx, 1);
+                paintQuestionUI();
+              };
+            });
+            arena.querySelectorAll('[data-ret]').forEach(btn => {
+              btn.onclick = () => {
+                const idx = Number(btn.dataset.ret);
+                reorderRemaining.push(reorderSelected[idx]);
+                reorderSelected.splice(idx, 1);
+                paintQuestionUI();
+              };
+            });
+            const subBtn = document.getElementById('btnSubmitReorder');
+            if (subBtn) subBtn.onclick = () => checkUserAnswer(reorderSelected.join(' '));
+          } else if (q.type === 'proofread') {
+            arena.querySelectorAll('[data-tk]').forEach(btn => {
+              btn.onclick = () => {
+                const picked = q.tokens[Number(btn.dataset.tk)];
+                if (picked === q.errorWord) {
+                  proofClickedToken = picked;
+                  lastFeedbackHtml = '';
+                  paintQuestionUI();
+                } else {
+                  triggerWrongFeedback(`「${picked}」本身無語法問題，再睇真啲邊個字犯規！`);
+                }
+              };
+            });
+            arena.querySelectorAll('[data-proofopt]').forEach(btn => {
+              btn.onclick = () => checkUserAnswer(shuffledProofOpts[Number(btn.dataset.proofopt)]);
+            });
+          }
         }
-      };
 
-      // 綁定各題型事件
-      arena.querySelectorAll('.mc-choice').forEach(btn => {
-        btn.onclick = () => {
-          const chosen = q._shuffledOpts[Number(btn.dataset.idx)];
-          handleJudge(String(chosen).trim() === String(q.answer).trim(), btn);
-        };
-      });
+        function startLockCountdown(seconds, isWrongPenalty) {
+          window.clearActiveTimers();
+          lockSeconds = seconds;
+          isCoolingDownWrong = isWrongPenalty;
+          paintQuestionUI();
+          const tId = setInterval(() => {
+            lockSeconds = Math.max(0, lockSeconds - 1);
+            if (lockSeconds <= 0) {
+              clearInterval(tId);
+              isCoolingDownWrong = false;
+            }
+            paintQuestionUI();
+          }, 1000);
+          activeIntervalIds.push(tId);
+        }
 
-      arena.querySelectorAll('.tf-choice').forEach(btn => {
-        btn.onclick = () => {
-          const val = btn.dataset.val === 'true';
-          const ans = typeof q.answer === 'boolean' ? q.answer : String(q.answer).toLowerCase() === 'true';
-          handleJudge(val === ans, btn);
-        };
-      });
+        function triggerWrongFeedback(extraMsg = '') {
+          hadWrongThisQ = true;
+          allFirstTryCorrect = false;
+          showKwHighlight = true;
+          recordMistake({ ...q, sourceScrollId: q.sourceScrollId || (scroll ? scroll.id : '1') });
+          lastFeedbackHtml = `
+            <div class="feedback-card">
+              <strong>💡 魔導導師即時提示：</strong> ${extraMsg ? escapeHtml(extraMsg) + '<br>' : ''}${escapeHtml(q.hint || '')}
+              ${refScroll ? `<div style="margin-top:8px;">${renderFormulaHtml(refScroll.formula)}</div>` : ''}
+            </div>
+          `;
+          // 觸發 6 秒答錯冷卻鎖，強制學生閱讀提示
+          startLockCountdown(STAGE_TIMERS.WRONG_COOLDOWN_SEC, true);
+        }
 
-      arena.querySelectorAll('[data-pick]').forEach(btn => {
-        btn.onclick = () => {
-          const idx = Number(btn.dataset.pick);
-          const [item] = EngineRuntime.reorderPool.splice(idx, 1);
-          if (item) EngineRuntime.reorderPicked.push(item);
-          drawCurrentQuestion(scroll, q, showErrorHint);
-        };
-      });
+        function checkUserAnswer(userAns) {
+          if (lockSeconds > 0) return;
+          const normalizedUser = typeof userAns === 'string' ? userAns.trim() : userAns;
+          const normalizedRight = typeof q.answer === 'string' ? q.answer.trim() : q.answer;
+          if (normalizedUser === normalizedRight) {
+            playSynthChime(false);
+            if (!hadWrongThisQ && mode === 'mistakeHunt') {
+              removeMistakeIfSolved(q);
+            }
+            qIdx++;
+            if (qIdx < pool.length) {
+              renderCurrentQuestion();
+            } else {
+              finishQuizSession();
+            }
+          } else {
+            if (q.type === 'reorder') {
+              reorderRemaining = shuffleArray(q.chunks || []);
+              reorderSelected = [];
+            }
+            triggerWrongFeedback();
+          }
+        }
 
-      arena.querySelectorAll('[data-ret]').forEach(btn => {
-        btn.onclick = () => {
-          const idx = Number(btn.dataset.ret);
-          const [item] = EngineRuntime.reorderPicked.splice(idx, 1);
-          if (item) EngineRuntime.reorderPool.push(item);
-          drawCurrentQuestion(scroll, q, showErrorHint);
-        };
-      });
-
-      const subReorder = document.getElementById('btnSubmitReorder');
-      if (subReorder) {
-        subReorder.onclick = () => {
-          const norm = s => String(s).replace(/\s+/g, ' ').replace(/\s+([.,?!;])/g, '$1').trim();
-          const built = norm(EngineRuntime.reorderPicked.map(c => c.text).join(' '));
-          handleJudge(built === norm(q.answer), subReorder);
-        };
+        startLockCountdown(STAGE_TIMERS.QUESTION_THINK_SEC, false);
       }
 
-      arena.querySelectorAll('[data-tk]').forEach(span => {
-        span.onclick = () => {
-          EngineRuntime.proofSelectedIdx = Number(span.dataset.tk);
-          drawCurrentQuestion(scroll, q, showErrorHint);
-        };
-      });
+      function finishQuizSession() {
+        window.clearActiveTimers();
+        if (mode === 'rustPolish' && scroll) {
+          markScrollMastered(scroll.id);
+          AppState.activeMode = 'normal';
+          AppState.ladderStep = 4;
+          addPlatformPoints(25, `極速除銹重溫完成：${scroll.title}`, 4);
+          renderVictorySummary(scroll, 25, false, '🛠️ 符文除銹完成！記憶鮮度已恢復至 100%！');
+          return;
+        }
+        if (mode === 'mistakeHunt') {
+          AppState.activeMode = 'normal';
+          AppState.ladderStep = 4;
+          addPlatformPoints(15, `完成錯題狩獵特訓`, 4);
+          renderVictorySummary({ title: '🔥 錯題狩獵特訓' }, 15, false, '🎯 已成功擊破錯題營地！');
+          return;
+        }
+        if (scroll) {
+          markScrollMastered(scroll.id);
+          const basePts = cfg.pts;
+          const nextStep = allFirstTryCorrect ? 4 : 3;
+          addPlatformPoints(basePts, `${scroll.title}：完成 ${cfg.label} 實戰`, nextStep);
+          if (allFirstTryCorrect) {
+            addPlatformPoints(10, `${scroll.title}：首次全對暴擊獎勵`, 4);
+          }
+          renderVictorySummary(scroll, basePts + (allFirstTryCorrect ? 10 : 0), allFirstTryCorrect);
+        }
+      }
 
-      arena.querySelectorAll('.proof-fix').forEach(btn => {
-        btn.onclick = () => {
-          const tokens = Array.isArray(q.tokens) ? q.tokens : String(q.prompt).split(' ');
-          const pickedWord = tokens[EngineRuntime.proofSelectedIdx] || '';
-          const cleanWord = w => String(w).replace(/[.,?!;]/g, '').trim();
-          const rightSpot = typeof q.errorIndex === 'number'
-            ? EngineRuntime.proofSelectedIdx === q.errorIndex
-            : cleanWord(pickedWord) === cleanWord(q.errorWord);
-          const chosenFix = q._shuffledFixes[Number(btn.dataset.idx)];
-          handleJudge(rightSpot && cleanWord(chosenFix) === cleanWord(q.answer), btn);
-        };
-      });
+      renderCurrentQuestion();
     }
 
-    function finishStage3Summary(scroll) {
+    function renderVictorySummary(scroll, earnedPts, isPerfect, customSubtitle = '') {
+      window.clearActiveTimers();
       const arena = document.getElementById('stageArena');
-      const total = EngineRuntime.quizPool.length;
-      const isAllPerfect = EngineRuntime.perfectCount === total && total > 0;
-
-      if (EngineRuntime.isMistakeHuntMode) {
-        addPlatformPoints(20, '完成錯題狩獵淨化', 3);
-      } else if (scroll) {
-        const tier = AppState.selectedTiers[scroll.id] || 1;
-        const pts = (TIER_CONFIG[tier] || TIER_CONFIG[1]).pts;
-        AppState.freshness[scroll.id] = 100;
-        saveState();
-        renderScrollList();
-        addPlatformPoints(pts, `通過階段三實戰 (${TIER_CONFIG[tier].label})：${scroll.title}`, 3);
-        if (isAllPerfect) {
-          setTimeout(() => addPlatformPoints(10, `💥 全對暴擊獎勵：${scroll.title}`, 4), 550);
-        }
-      }
-
       arena.innerHTML = `
         <div style="text-align:center;padding:18px 10px;">
-          <div style="font-size:40px;margin-bottom:8px;">${isAllPerfect ? '👑' : '🎉'}</div>
-          <h2 style="color:var(--gold);font-size:22px;margin-bottom:8px;">
-            ${EngineRuntime.isMistakeHuntMode ? '🔥 錯題狩獵完成！' : `✨ 卷軸修煉圓滿完成：${escHtml(scroll ? scroll.title : '')}`}
-          </h2>
-          <p style="color:var(--muted);font-size:14px;margin-bottom:16px;">
-            首次即對題數：<strong>${EngineRuntime.perfectCount} / ${total}</strong>
-            ${isAllPerfect ? '｜🌟 觸發「全對暴擊 +10 分」加成！' : '｜所有錯題已透過防挫敗護盾修正完畢！'}
+          <div style="font-size:44px;margin-bottom:8px;">🏆</div>
+          <h2 style="font-size:22px;color:var(--gold);margin-bottom:8px;">${escapeHtml(scroll.title)} 修煉達成！</h2>
+          <p style="font-size:15px;color:#6ee7b7;margin-bottom:12px;">
+            ${escapeHtml(customSubtitle || `✨ 符文記憶鮮度已充能至 100%！本階段實戰共獲得 ${earnedPts ? '+' + earnedPts + ' 靈力' : '完整靈力獎勵'}！`)}
           </p>
-          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-emerald" id="btnReplayScroll">🔄 再次挑戰（動態變體新題）</button>
-            <button type="button" class="btn" id="btnCloseSummary">返回卷軸列表</button>
+          ${isPerfect ? `<p style="color:#fde68a;font-weight:700;margin-bottom:14px;">💥 恭喜達成「首次全對暴擊 (+10 分)」！</p>` : ''}
+          <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:16px;">
+            <button type="button" class="btn btn-gold" id="btnBackVictory">🏠 返回卷軸大廳揀選下一課</button>
           </div>
         </div>
       `;
-
-      document.getElementById('btnCloseSummary').onclick = () => arena.classList.remove('open');
-      document.getElementById('btnReplayScroll').onclick = () => {
-        if (EngineRuntime.isMistakeHuntMode) {
-          window.startMistakeHunt();
-        } else if (scroll) {
-          window.launchEngineForScroll(scroll.id);
-        }
-      };
+      document.getElementById('btnBackVictory').onclick = exitScrollSession;
     }
 
-    // 掛載啟動入口並升級「錯題狩獵」按鈕互動
-    window.launchEngineForScroll = function (scrollId) {
-      const scroll = SCROLL_DATABASE.find(s => s.id === scrollId);
-      if (!scroll) return;
-      EngineRuntime.scroll = scroll;
-      EngineRuntime.tier = AppState.selectedTiers[scrollId] || 1;
-      EngineRuntime.stage1Claimed = false;
-      EngineRuntime.stage2Claimed = false;
-      EngineRuntime.labClicks = 0;
-      EngineRuntime.isMistakeHuntMode = false;
-      renderStage1(scroll);
-    };
+    // === [INSERT_SCROLLS_HERE] 步驟3至10：各卷軸數據包貼在此處 ===
 
-    window.startMistakeHunt = function () {
-      injectEngineStyles();
-      const arena = document.getElementById('stageArena');
-      arena.classList.add('open');
-      if (!AppState.mistakes.length) {
-        arena.innerHTML = `<p style="color:var(--muted);font-size:14px;">🎯 目前沒有錯題紀錄，繼續保持完美修煉！</p>`;
-        return;
-      }
-      EngineRuntime.isMistakeHuntMode = true;
-      EngineRuntime.scroll = SCROLL_DATABASE[0] || { id: 'mistake_hunt', title: '錯題狩獵特訓' };
-      EngineRuntime.quizPool = shuffleArray(AppState.mistakes).slice(0, 5).map(q => applyDynamicVariant(q));
-      EngineRuntime.qIndex = 0;
-      EngineRuntime.perfectCount = 0;
-      renderStage3(EngineRuntime.scroll);
-    };
-
-    setTimeout(() => {
-      const btnM = document.getElementById('btnMistakes');
-      if (btnM) btnM.onclick = () => window.startMistakeHunt();
-    }, 0);
 
     // === [INSERT_SCROLLS_HERE] 步驟3至10：各卷軸數據包貼在此處 ===
     // ================= 步驟 3 至 10：卷軸 1–8 完整數據包 =================
@@ -1726,32 +1772,61 @@
       loadState();
       updateHeaderUI();
       renderScrollList();
+
+      // 若剛才因 postMessage 加分令父視窗重載了 iframe，自動無縫續接剛才所在的階段！
+      if (AppState.activeScrollId) {
+        if (AppState.activeMode === 'rustPolish') {
+          startRustPolishSession(AppState.activeScrollId);
+        } else if (AppState.activeMode === 'mistakeHunt') {
+          document.getElementById('scrollList').style.display = 'none';
+          document.getElementById('stageArena').classList.add('open');
+          window.launchEngineForScroll(null, 2, 'mistakeHunt');
+        } else {
+          startScrollSession(AppState.activeScrollId, AppState.ladderStep);
+        }
+      }
+
       document.getElementById('btnCodex').onclick = () => {
         const body = document.getElementById('codexBody');
         body.innerHTML = SCROLL_DATABASE.length
-          ? SCROLL_DATABASE.map(s => `<div style="padding:10px 0;border-bottom:1px solid var(--border);"><strong style="color:var(--gold);">${s.title}</strong><p style="font-size:13px;color:var(--muted);">${s.rule || s.subtitle || ''}</p></div>`).join('')
-          : `<p style="color:var(--muted);font-size:14px;">目前尚未載入卷軸條目（SCROLL_DATABASE 為空陣列）。當貼入卷軸數據包後，此處將自動列出所有語法法則與例句。</p>`;
+          ? SCROLL_DATABASE.map(s => `<div style="padding:10px 0;border-bottom:1px solid var(--border);"><strong style="color:var(--gold);">${escapeHtml(s.title)}</strong><p style="font-size:13px;color:#cbd5e1;margin-top:4px;">${escapeHtml(s.rule || s.subtitle || '')}</p></div>`).join('')
+          : `<p style="color:var(--muted);font-size:14px;">目前尚未載入卷軸條目。</p>`;
         document.getElementById('codexModal').classList.add('open');
       };
-      document.getElementById('btnCloseCodex').onclick = () => document.getElementById('codexModal').classList.remove('open');
-      document.getElementById('btnMistakes').onclick = () => {
-        const arena = document.getElementById('stageArena');
-        arena.classList.add('open');
-        arena.innerHTML = AppState.mistakes.length
-          ? `<h3 style="color:var(--gold);margin-bottom:8px;">🔥 錯題狩獵營地（共 ${AppState.mistakes.length} 題）</h3><p style="font-size:13px;color:var(--muted);">待步驟 2 題型引擎載入後即可啟動錯題重練。</p>`
-          : `<p style="color:var(--muted);font-size:14px;">🎯 目前沒有錯題紀錄，繼續保持完美修煉！</p>`;
+
+      document.getElementById('btnCloseCodex').onclick = () => {
+        document.getElementById('codexModal').classList.remove('open');
       };
-      document.getElementById('btnSimulateRust').onclick = () => {
-        if (!SCROLL_DATABASE.length) {
-          const arena = document.getElementById('stageArena');
-          arena.classList.add('open');
-          arena.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-            <span style="font-size:14px;color:#fca5a5;">🧪 已模擬時間流逝：目前 SCROLL_DATABASE 為空，您可直接測試「極速除銹重溫 (+25分)」通訊與音效：</span>
-            <button type="button" class="btn btn-gold" onclick="addPlatformPoints(25, '測試：極速除銹重溫', 3)">⚡ 觸發 +25 分除銹獎勵測試</button>
-          </div>`;
+
+      document.getElementById('btnMistakes').onclick = () => {
+        if (!AppState.mistakes.length) {
+          alert('🎯 目前沒有錯題紀錄，繼續保持完美修煉！');
           return;
         }
-        SCROLL_DATABASE.forEach(sc => { AppState.freshness[sc.id] = 35; });
+        AppState.activeScrollId = 'mistake';
+        AppState.activeMode = 'mistakeHunt';
+        saveState();
+        document.getElementById('scrollList').style.display = 'none';
+        document.getElementById('ladderBar').style.display = 'none';
+        document.getElementById('stageArena').classList.add('open');
+        window.launchEngineForScroll(null, 2, 'mistakeHunt');
+      };
+
+      document.getElementById('btnSimulateRust').onclick = () => {
+        if (!SCROLL_DATABASE.length) return;
+        const fiveDaysAgo = Date.now() - 5 * 86400000;
+        let count = 0;
+        SCROLL_DATABASE.forEach(sc => {
+          if (AppState.freshness[sc.id] !== undefined) {
+            AppState.freshness[sc.id] = { score: 100, updatedAt: fiveDaysAgo };
+            count++;
+          }
+        });
+        // 若教師在全空白狀態測試，預設將卷軸 1 模擬為已學並經過 5 天生銹，方便即時演示
+        if (count === 0) {
+          AppState.freshness[SCROLL_DATABASE[0].id] = { score: 100, updatedAt: fiveDaysAgo };
+        }
+        if (AppState.activeScrollId) exitScrollSession();
         saveState();
         renderScrollList();
       };
