@@ -287,7 +287,7 @@
               ▶️ 全文朗讀
             </button>
             <button id="btn-tts-slow" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
-              🐢 0.8x 慢速朗讀（適合弱底學生）
+              🐢 0.8x 慢速朗讀
             </button>
             <button id="btn-tts-pause" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition">
               ⏸️ 暫停
@@ -314,7 +314,7 @@
               字數計算中...
             </span>
             <span id="article-target-time-badge" class="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 font-medium">
-              合理閱讀時間：03:00
+              專注閱讀目標：03:00
             </span>
             <a id="article-source-link" href="https://www.thestandard.com.hk/editorial" target="_blank" rel="noopener" class="text-blue-600 hover:underline ml-auto">
               查看《The Standard》社論版 ↗
@@ -325,7 +325,7 @@
           <div class="mb-5 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900 flex items-start gap-2">
             <span class="text-base leading-none mt-0.5">👆</span>
             <div>
-              <strong>弱底閱讀小貼士：</strong>遇到不懂的字不用怕！直接<strong>點擊單字</strong>就能聽英文發音、一鍵打開劍橋字典或 Google 翻譯，並挑選 <strong>3 個至少 5 個字母的單字</strong>加入右方生字本。
+              <strong>閱讀小貼士：</strong>遇到不懂的字不用怕！直接<strong>點擊單字</strong>就能聽英文發音、一鍵查 Cambridge 字典或 Google 翻譯，並挑選 <strong>3 個至少 5 個字母的單字</strong>加入右方生字本。
             </div>
           </div>
 
@@ -478,18 +478,22 @@
     </div>
 
     <div class="flex flex-col gap-2">
+      <button id="btn-pop-speak" type="button" class="w-full inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold transition">
+        🔊 聽英文發音
+      </button>
+
       <div class="grid grid-cols-2 gap-1.5">
-        <button id="btn-pop-speak" type="button" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold transition">
-          🔊 聽英文發音
-        </button>
-        <button id="btn-pop-cambridge" type="button" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition text-center">
+        <a id="link-cambridge" href="https://dictionary.cambridge.org/" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition text-center">
           🔍 Cambridge 字典
-        </button>
+        </a>
+        <a id="link-google-translate" href="https://translate.google.com/" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition text-center">
+          🌐 Google 翻譯
+        </a>
       </div>
 
-      <button id="btn-pop-translate" type="button" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition text-center">
-        🌐 一鍵查 Google 翻譯（英譯中）
-      </button>
+      <div id="pop-copy-feedback" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1 text-center hidden">
+        ✅ 已自動複製單字，可直接貼上查詢
+      </div>
 
       <button id="btn-pop-collect" type="button" class="w-full py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shadow-sm">
         ➕ 加入今日生字本（進度 0/3）
@@ -768,8 +772,9 @@
         popWordLenBadge: document.getElementById('pop-word-len-badge'),
         btnClosePopover: document.getElementById('btn-close-popover'),
         btnPopSpeak: document.getElementById('btn-pop-speak'),
-        btnPopCambridge: document.getElementById('btn-pop-cambridge'),
-        btnPopTranslate: document.getElementById('btn-pop-translate'),
+        linkCambridge: document.getElementById('link-cambridge'),
+        linkGoogleTranslate: document.getElementById('link-google-translate'),
+        popCopyFeedback: document.getElementById('pop-copy-feedback'),
         btnPopCollect: document.getElementById('btn-pop-collect'),
         popCollectHint: document.getElementById('pop-collect-hint'),
 
@@ -940,17 +945,19 @@
       }
 
       async function attemptLiveEditorialFetch() {
-        const editorialListUrl = 'https://www.thestandard.com.hk/editorial';
+        const editorialBaseUrl = 'https://www.thestandard.com.hk';
+        const editorialListUrl = editorialBaseUrl + '/editorial';
 
         for (let proxyIdx = 0; proxyIdx < 2; proxyIdx++) {
           try {
             const listHtml = await fetchViaProxy(editorialListUrl, proxyIdx, 1900);
-            const match = listHtml.match(/href=["']((?:https?:\/\/www\.thestandard\.com\.hk)?\/editorial\/article\/[^"'#?]+)["']/i);
+            const match = listHtml.match(/href=["']([^"'#?]*\/editorial\/article\/[^"'#?]+)["']/i);
             if (!match || !match[1]) continue;
 
-            const latestUrl = match[1].startsWith('http')
-              ? match[1]
-              : `about:invalid#zPythonSafez`;
+            const rawHref = match[1];
+            const latestUrl = rawHref.indexOf('http') === 0
+              ? rawHref
+              : editorialBaseUrl + (rawHref.charAt(0) === '/' ? rawHref : '/' + rawHref);
 
             const articleHtml = await fetchViaProxy(latestUrl, proxyIdx, 1900);
             return parseEditorialArticleHtml(articleHtml, latestUrl);
@@ -969,12 +976,17 @@
       }
 
       async function initEditorialAutoFetch(isManualRetry) {
-        if (isManualRetry) {
+        // 1. Immediately display today's curated authentic article so the reader is NEVER blank or stuck
+        if (!state.currentArticle) {
+          el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold';
+          el.fetchStatusBadge.textContent = '📚 已自動載入今日《The Standard》精選社論（背景同步最新社論中...）';
+          loadArticleIntoReader(getCuratedArticleForToday());
+        } else if (isManualRetry) {
           el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium';
           el.fetchStatusBadge.textContent = '⏳ 正在重新連線抓取《The Standard》最新社論...';
         }
 
-        // Strict 4-second ceiling race so students NEVER wait > 4s or see errors
+        // 2. Race live CORS proxy fetch with a 4-second ceiling
         let timerId = null;
         const timeoutFallbackPromise = new Promise((resolve) => {
           timerId = setTimeout(() => {
@@ -992,12 +1004,14 @@
         if (outcome.source === 'live') {
           el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold';
           el.fetchStatusBadge.textContent = '🌐 已即時連線載入《The Standard》最新社論';
+          loadArticleIntoReader(outcome.article);
         } else {
           el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold';
-          el.fetchStatusBadge.textContent = '📚 今日精選《The Standard》真實社論（極速保底通道）';
+          el.fetchStatusBadge.textContent = '📚 今日精選《The Standard》真實社論';
+          if (isManualRetry || !state.currentArticle) {
+            loadArticleIntoReader(outcome.article);
+          }
         }
-
-        loadArticleIntoReader(outcome.article);
       }
 
       // =========================================================================
@@ -1033,7 +1047,7 @@
         el.articleTitle.textContent = article.title;
         el.articleDateLabel.textContent = article.date || getTodayDateKey();
         el.articleWordcountBadge.textContent = `全文約 ${state.wordCount} 字`;
-        el.articleTargetTimeBadge.textContent = `合理閱讀目標：${formatMMSS(state.targetSeconds)}`;
+        el.articleTargetTimeBadge.textContent = `專注閱讀目標：${formatMMSS(state.targetSeconds)}`;
         if (article.url && /^https:\/\/www\.thestandard\.com\.hk/i.test(article.url)) {
           el.articleSourceLink.href = article.url;
         } else {
@@ -1128,6 +1142,9 @@
         // 2. Populate popover content
         el.popWordText.textContent = cleanWord;
         el.popWordLenBadge.textContent = `${cleanWord.length} 個字母`;
+        if (el.popCopyFeedback) {
+          el.popCopyFeedback.classList.add('hidden');
+        }
 
         updatePopoverCollectButtonState();
 
@@ -1283,7 +1300,7 @@
         if (state.elapsedSeconds >= state.targetSeconds) {
           el.timerStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block';
           el.readingProgressBar.className = 'h-full bg-emerald-600 rounded-full transition-all duration-300';
-          el.timerSubHint.textContent = '✅ 已達成合理閱讀時間！完成右側三關任務即可領取積分';
+          el.timerSubHint.textContent = '✅ 已達成專注閱讀時間！完成右側三關任務即可領取積分';
           el.tabPauseBanner.classList.add('hidden');
           el.idlePauseBanner.classList.add('hidden');
         } else if (state.isTabPaused) {
@@ -2015,24 +2032,33 @@
           if (state.activeCleanWord) speakSingleWord(state.activeCleanWord);
         });
 
-        el.btnPopCambridge.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
+        function copyActiveWordForLookup() {
           registerUserActivity();
-          const lowerWord = (state.activeCleanWord || '').toLowerCase();
-          if (!lowerWord) return;
-          const url = about:invalid#zPythonSafez;
-          window.open(url, '_blank', 'noopener');
+          const wordToCopy = state.activeCleanWord || '';
+          if (!wordToCopy) return;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(wordToCopy).catch(() => {});
+            } else {
+              const tempInput = document.createElement('textarea');
+              tempInput.value = wordToCopy;
+              document.body.appendChild(tempInput);
+              tempInput.select();
+              document.execCommand('copy');
+              document.body.removeChild(tempInput);
+            }
+          } catch (err) {}
+          if (el.popCopyFeedback) {
+            el.popCopyFeedback.classList.remove('hidden');
+          }
+        }
+
+        el.linkCambridge.addEventListener('click', () => {
+          copyActiveWordForLookup();
         });
 
-        el.btnPopTranslate.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          registerUserActivity();
-          const lowerWord = (state.activeCleanWord || '').toLowerCase();
-          if (!lowerWord) return;
-          const url = about:invalid#zPythonSafez;
-          window.open(url, '_blank', 'noopener');
+        el.linkGoogleTranslate.addEventListener('click', () => {
+          copyActiveWordForLookup();
         });
 
         el.btnPopCollect.addEventListener('click', (e) => {
