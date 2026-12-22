@@ -1,0 +1,2233 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Standard 社論每日修煉館 (Auto-Fetch &amp; Anti-Cheat Edition)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #475569;
+      --brand: #1e40af;
+      --brand-light: #eff6ff;
+      --accent: #059669;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background-color: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fallback utility classes in case Tailwind CDN is blocked */
+    .fallback-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Interactive word spans */
+    .reader-word {
+      display: inline-block;
+      padding: 1px 3px;
+      margin: 0 1px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+      border-bottom: 1px dashed transparent;
+    }
+
+    .reader-word:hover {
+      background-color: #dbeafe;
+      color: #1e3a8a;
+      border-bottom-color: #3b82f6;
+    }
+
+    .reader-word.word-active {
+      background-color: #2563eb;
+      color: #ffffff;
+      font-weight: 600;
+      border-bottom-color: transparent;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+
+    .reader-word.word-collected {
+      background-color: #fef3c7;
+      color: #92400e;
+      border-bottom: 2px solid #f59e0b;
+      font-weight: 600;
+    }
+
+    .reader-paragraph {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.125rem;
+      line-height: 1.95;
+      color: #1e293b;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Floating Popover */
+    #word-popover {
+      position: fixed;
+      z-index: 60;
+      width: min(320px, calc(100vw - 24px));
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+      padding: 14px;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    #word-popover.hidden-pop {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+    }
+
+    /* Celebration Confetti Animation */
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-20px) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(260px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      animation: confettiFall 2.4s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes pulseGentle {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+
+    .btn-ready-pulse {
+      animation: pulseGentle 2s infinite;
+    }
+
+    /* Custom Scrollbar for smooth reading */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body class="bg-slate-100 text-slate-900 min-h-screen pb-12">
+
+  <!-- Sticky Top Status & Timer Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Brand & Source Badge -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-blue-800 text-white flex items-center justify-center font-bold text-base shadow-sm shrink-0">
+              TS
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+                The Standard 社論每日修煉館
+              </h1>
+              <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                <span id="fetch-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium">
+                  ⏳ 正在連線抓取最新社論...
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Switch Article Button -->
+          <button id="btn-open-modal-mobile" type="button" class="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition shadow-sm">
+            🔄 切換文章 / 手動貼上
+          </button>
+        </div>
+
+        <!-- Daily Points & Action -->
+        <div class="flex flex-wrap items-center justify-between md:justify-end gap-2.5">
+          <div id="daily-cap-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold">
+            <span>🏅</span>
+            <span id="daily-points-text">今日已獲社論積分：0 / 20 分（每日上限 20 分）</span>
+          </div>
+
+          <button id="btn-open-modal-desktop" type="button" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs sm:text-sm font-semibold text-slate-700 transition shadow-sm">
+            🔄 切換文章 / 手動貼上
+          </button>
+        </div>
+      </div>
+
+      <!-- Reading Progress Bar Row -->
+      <div class="mt-2.5 pt-2.5 border-t border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
+          <div class="flex items-center gap-2 font-semibold text-slate-700">
+            <span id="timer-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+            <span id="reading-timer-label">專注閱讀時間：00:00 / 03:00</span>
+          </div>
+          <div id="timer-sub-hint" class="text-xs text-slate-500">
+            點擊不懂的英文單字即可聽發音、查字典並收集生字
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="reading-progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alert Banner: Tab Switched / Window Blurred -->
+    <div id="tab-pause-banner" class="hidden bg-amber-500 text-white px-4 py-2.5 text-center text-xs sm:text-sm font-bold shadow-inner">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-2">
+        <span>⏸️ 偵測到切換畫面，計時已暫停，請回到社論繼續閱讀</span>
+        <button id="btn-resume-tab" type="button" class="px-2.5 py-0.5 rounded bg-white text-amber-800 text-xs font-bold hover:bg-amber-50 transition">
+          點此繼續閱讀
+        </button>
+      </div>
+    </div>
+
+    <!-- Alert Banner: 45s Idle / AFK Detection -->
+    <div id="idle-pause-banner" class="hidden bg-indigo-600 text-white px-4 py-2.5 text-center text-xs sm:text-sm font-bold shadow-inner">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-2">
+        <span>💤 還在讀嗎？請點擊不懂的單字查字典或滾動文章以繼續累積閱讀時間</span>
+        <button id="btn-resume-idle" type="button" class="px-2.5 py-0.5 rounded bg-white text-indigo-800 text-xs font-bold hover:bg-indigo-50 transition">
+          我還在讀！
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Shell -->
+  <main class="max-w-6xl mx-auto px-4 pt-5">
+    <!-- Stay-in-View Completion Card (Hidden until earned or toggled) -->
+    <section id="completion-card-section" class="hidden mb-6 relative overflow-hidden bg-white border-2 border-emerald-500 rounded-2xl shadow-lg p-6 sm:p-8">
+      <div id="confetti-stage" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+
+      <!-- Green Success Banner -->
+      <div class="bg-emerald-600 text-white rounded-xl px-4 py-3 mb-6 flex items-center justify-center gap-2 font-bold text-sm sm:text-base shadow-sm">
+        <span>✅</span>
+        <span>+20 積分已安全傳送至寵物育成平台</span>
+      </div>
+
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-amber-100 text-3xl mb-2">
+          🏆
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">今日社論修煉完成卡</h2>
+        <p class="text-sm text-slate-500 mt-1">做得好！你已完成今日專注閱讀與三關任務挑戰</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">今日閱讀文章標題</div>
+          <div id="summary-article-title" class="text-base font-bold text-slate-900 leading-snug"></div>
+          <div id="summary-article-date" class="text-xs text-slate-500 mt-1"></div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-center">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">累積專注閱讀時長</div>
+          <div id="summary-reading-time" class="text-2xl font-extrabold text-blue-700"></div>
+          <div id="summary-mood-tag" class="text-xs text-slate-600 mt-1"></div>
+        </div>
+      </div>
+
+      <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 mb-6">
+        <h3 class="text-sm font-bold text-amber-900 mb-3">📚 今日收集的 3 個生字與中文意思</h3>
+        <div id="summary-vocab-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+      </div>
+
+      <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-4 mb-5">
+        <h3 class="text-sm font-bold text-blue-900 mb-1.5">💬 我的讀後中文摘要與看法</h3>
+        <p id="summary-reflection-text" class="text-sm text-slate-800 whitespace-pre-wrap"></p>
+      </div>
+
+      <div class="text-center">
+        <button id="btn-back-to-reader" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">
+          📖 繼續自由閱讀社論與查單字
+        </button>
+      </div>
+    </section>
+
+    <!-- Two-Column Responsive Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Interactive Editorial Reader (7 cols on large screens) -->
+      <section class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <!-- Reader Top Audio Controls -->
+        <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-tts-normal" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+              ▶️ 全文朗讀
+            </button>
+            <button id="btn-tts-slow" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+              🐢 0.8x 慢速朗讀（適合弱底學生）
+            </button>
+            <button id="btn-tts-pause" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition">
+              ⏸️ 暫停
+            </button>
+          </div>
+          <span id="tts-status-indicator" class="text-xs font-medium text-slate-500">
+            💡 點擊文中任何英文單字可即時發音與查字典
+          </span>
+        </div>
+
+        <!-- Article Header & Body -->
+        <article class="p-5 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-blue-700 uppercase tracking-wider mb-2">
+            <span id="article-category-label">THE STANDARD · EDITORIAL</span>
+            <span id="article-date-label" class="text-slate-500 font-normal"></span>
+          </div>
+
+          <h2 id="article-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug mb-3">
+            Loading today's editorial...
+          </h2>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 pb-4 mb-5 border-b border-slate-200">
+            <span id="article-wordcount-badge" class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">
+              字數計算中...
+            </span>
+            <span id="article-target-time-badge" class="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 font-medium">
+              合理閱讀時間：03:00
+            </span>
+            <a id="article-source-link" href="https://www.thestandard.com.hk/editorial" target="_blank" rel="noopener" class="text-blue-600 hover:underline ml-auto">
+              查看《The Standard》社論版 ↗
+            </a>
+          </div>
+
+          <!-- Friendly Reading Guide Tip -->
+          <div class="mb-5 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900 flex items-start gap-2">
+            <span class="text-base leading-none mt-0.5">👆</span>
+            <div>
+              <strong>弱底閱讀小貼士：</strong>遇到不懂的字不用怕！直接<strong>點擊單字</strong>就能聽英文發音、一鍵打開劍橋字典或 Google 翻譯，並挑選 <strong>3 個至少 5 個字母的單字</strong>加入右方生字本。
+            </div>
+          </div>
+
+          <!-- Interactive Paragraphs Container -->
+          <div id="article-body-container" class="select-none sm:select-text">
+            <!-- Rendered dynamically -->
+          </div>
+        </article>
+      </section>
+
+      <!-- Right Column: 3-Stage Lightweight Quests & Claim Reward (5 cols on large screens) -->
+      <aside class="lg:col-span-5 space-y-5">
+
+        <!-- Stage 1: Click-to-Collect Vocabulary -->
+        <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold inline-flex items-center justify-center">1</span>
+              關卡一：點選收集 3 個生字
+            </h3>
+            <span id="stage1-status-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+              進度 0 / 3
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3.5">
+            請直接從左側文章點擊挑選 <strong>3 個長度 ≥ 5 個字母</strong>的英文單字加入生字本（禁止手打英文），並填寫中文解釋（須含中文字，且 3 個解釋不可相同）。
+          </p>
+
+          <div id="vocab-slots-container" class="space-y-2.5">
+            <!-- Populated by JS -->
+          </div>
+          <p id="stage1-validation-msg" class="text-xs text-rose-600 font-medium mt-2.5 hidden"></p>
+        </section>
+
+        <!-- Stage 2: 3-Question Cloze Test -->
+        <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold inline-flex items-center justify-center">2</span>
+              關卡二：原文尋寶四選一
+            </h3>
+            <span id="stage2-status-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+              答對 0 / 3
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3.5">
+            根據左側社論內容，找出句子空格中的正確單字。注意：答錯會啟動 <strong>10 秒冷卻時間</strong>，請對照原文仔細作答！
+          </p>
+
+          <div id="cloze-questions-container" class="space-y-4">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- Stage 3: Main Idea & Reflection -->
+        <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold inline-flex items-center justify-center">3</span>
+              關卡三：讀後立場與中文摘要
+            </h3>
+            <span id="stage3-status-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+              未完成
+            </span>
+          </div>
+
+          <div class="mb-3.5">
+            <label class="block text-xs font-semibold text-slate-700 mb-2">1. 點選一個讀後心情標籤：</label>
+            <div id="mood-buttons-group" class="grid grid-cols-2 gap-2">
+              <button type="button" data-mood="😮 大開眼界" class="mood-btn px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-xs sm:text-sm font-semibold text-slate-700 transition text-left">
+                😮 大開眼界
+              </button>
+              <button type="button" data-mood="🤔 值得深思" class="mood-btn px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-xs sm:text-sm font-semibold text-slate-700 transition text-left">
+                🤔 值得深思
+              </button>
+              <button type="button" data-mood="👍 贊同觀點" class="mood-btn px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-xs sm:text-sm font-semibold text-slate-700 transition text-left">
+                👍 贊同觀點
+              </button>
+              <button type="button" data-mood="😟 感到擔憂" class="mood-btn px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-xs sm:text-sm font-semibold text-slate-700 transition text-left">
+                😟 感到擔憂
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="reflection-textarea" class="block text-xs font-semibold text-slate-700">
+                2. 用中文寫下核心事件或個人看法（至少 15 個中文字）：
+              </label>
+              <span id="chinese-char-counter" class="text-xs font-semibold text-slate-500">中文字：0 / 15</span>
+            </div>
+            <textarea
+              id="reflection-textarea"
+              rows="3"
+              placeholder="例如：這篇社論提到香港近期面對人工智能帶來的網絡安全風險，我認為學校和市民都應該提高警覺，保護個人資料..."
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+            ></textarea>
+            <p id="stage3-validation-msg" class="text-xs text-rose-600 font-medium mt-1.5 hidden"></p>
+          </div>
+        </section>
+
+        <!-- Final Submit / Claim +20 Points Panel -->
+        <section class="bg-white border-2 border-blue-100 rounded-2xl shadow-sm p-5">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">🎯 領取今日修煉積分檢查清單</h3>
+          <ul class="space-y-2 text-xs sm:text-sm mb-4">
+            <li id="check-item-timer" class="flex items-center justify-between text-slate-600">
+              <span>⏱️ 專注閱讀時間達標</span>
+              <span class="font-semibold text-amber-600">進行中</span>
+            </li>
+            <li id="check-item-stage1" class="flex items-center justify-between text-slate-600">
+              <span>🔤 關卡一：收集 3 個生字並填妥中文解釋</span>
+              <span class="font-semibold text-slate-400">未完成</span>
+            </li>
+            <li id="check-item-stage2" class="flex items-center justify-between text-slate-600">
+              <span>🧩 關卡二：原文尋寶 3 題全對</span>
+              <span class="font-semibold text-slate-400">未完成</span>
+            </li>
+            <li id="check-item-stage3" class="flex items-center justify-between text-slate-600">
+              <span>✍️ 關卡三：心情標籤 + 15 字中文摘要</span>
+              <span class="font-semibold text-slate-400">未完成</span>
+            </li>
+          </ul>
+
+          <button
+            id="btn-claim-points"
+            type="button"
+            disabled
+            class="w-full py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base transition shadow-sm bg-slate-200 text-slate-500 cursor-not-allowed"
+          >
+            🔒 請先完成閱讀時間與三關任務以解鎖 (+20 積分)
+          </button>
+        </section>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- Floating Word Lookup & Collect Popover -->
+  <div id="word-popover" class="hidden-pop" role="dialog" aria-label="單字點讀工具列">
+    <div class="flex items-start justify-between gap-2 mb-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span id="pop-word-text" class="text-lg font-extrabold text-blue-900">word</span>
+          <span id="pop-word-len-badge" class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">5 letters</span>
+        </div>
+      </div>
+      <button id="btn-close-popover" type="button" class="text-slate-400 hover:text-slate-600 text-sm font-bold px-1.5 py-0.5 rounded" aria-label="關閉">
+        ✕
+      </button>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <div class="grid grid-cols-2 gap-1.5">
+        <button id="btn-pop-speak" type="button" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold transition">
+          🔊 聽英文發音
+        </button>
+        <button id="btn-pop-cambridge" type="button" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition text-center">
+          🔍 Cambridge 字典
+        </button>
+      </div>
+
+      <button id="btn-pop-translate" type="button" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition text-center">
+        🌐 一鍵查 Google 翻譯（英譯中）
+      </button>
+
+      <button id="btn-pop-collect" type="button" class="w-full py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shadow-sm">
+        ➕ 加入今日生字本（進度 0/3）
+      </button>
+      <div id="pop-collect-hint" class="text-[11px] text-center text-slate-500 hidden"></div>
+    </div>
+  </div>
+
+  <!-- Switch Article / Manual Paste Modal -->
+  <div id="article-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-5 sm:p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+        <h2 class="text-lg font-extrabold text-slate-900">🔄 切換社論文章 / 手動貼上</h2>
+        <button id="btn-close-modal" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+      </div>
+
+      <!-- Re-try Auto Fetch -->
+      <div class="mb-5 bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs text-blue-900">
+          <strong>即時連線爬取：</strong>重新嘗試從 <code>thestandard.com.hk/editorial</code> 抓取最新社論
+        </div>
+        <button id="btn-retry-autofetch" type="button" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition">
+          🌐 重新自動抓取
+        </button>
+      </div>
+
+      <!-- Curated Authentic Library Selector -->
+      <div class="mb-5">
+        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">
+          📚 精選《The Standard》真實社論題庫（點擊立即載入）
+        </h3>
+        <div id="curated-list-container" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Manual Paste Fallback -->
+      <div class="pt-4 border-t border-slate-200">
+        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+          📋 手動貼上英文社論（備用模式）
+        </h3>
+        <div class="space-y-2.5">
+          <input
+            id="manual-title-input"
+            type="text"
+            placeholder="輸入社論標題（選填，例如：The Standard Editorial）"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <textarea
+            id="manual-body-input"
+            rows="4"
+            placeholder="貼上英文社論內文（建議至少 120 個英文單字，以便系統自動出克漏字題目）..."
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          ></textarea>
+          <p id="manual-error-msg" class="text-xs text-rose-600 font-semibold hidden"></p>
+          <div class="flex justify-end gap-2">
+            <button id="btn-cancel-modal" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">
+              取消
+            </button>
+            <button id="btn-apply-manual" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-sm">
+              ✅ 載入手動貼上文章
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. Curated Authentic Editorial Library from The Standard (Hong Kong)
+      //    6 real local & international editorials (~220-275 words each)
+      // =========================================================================
+      const CURATED_EDITORIALS = [
+        {
+          id: 'ts-351631',
+          title: 'Guarding the digital vault: why AI cyber risks demand urgent action in Hong Kong',
+          date: '17 Dec 2026',
+          url: 'https://www.thestandard.com.hk/editorial/article/351631/Guarding-the-digital-vault-why-AI-cyber-risks-demand-urgent-action-in-Hong-Kong',
+          paragraphs: [
+            'Artificial intelligence emerged as a major global issue at this week\'s G20 Leaders\' Summit in Miami, with international leaders warning that technological risks are outpacing governance. Canadian Prime Minister Mark Carney flagged a sharp surge in cyberattacks powered by artificial intelligence, while European leaders warned against dangerous autonomous software agents.',
+            'Those international warnings are already playing out locally in Hong Kong. Earlier this week, a serious digital data breach affected about fifty local schools, sparking telephone phishing scams that cited students\' names and classes. Official figures from the Privacy Commissioner show over three hundred breach notices this year, as hacking incidents nearly doubled across the city.',
+            'Financial regulators also alerted licensed firms and trading platforms after multiple security reports, noting that modern tools make mass attacks much easier while leaked contacts fuel online fraud. Even popular retail websites had to pause order tracking after scammers tricked local residents into losing large sums of money.',
+            'As an open international financial center, Hong Kong cannot simply wait for slow global treaties to stop borderless hackers. Companies should enforce strict data protection, multi-factor authentication, and regular system checks, plus complete data erasure when retiring older computer portals. Government agencies, police, banks, and citizens must strengthen cyber resilience together before technological speed damages public trust.'
+          ]
+        },
+        {
+          id: 'ts-351918',
+          title: 'Beyond the beat: how Hong Kong\'s police reinforce the city\'s standing as a global hub',
+          date: '21 Dec 2026',
+          url: 'https://www.thestandard.com.hk/editorial/article/351918/Beyond-the-beat-how-Hong-Kongs-police-reinforce-the-citys-standing-as-a-global-hub',
+          paragraphs: [
+            'Hong Kong\'s strong appeal as an international financial, aviation, and business center rests firmly on predictable public safety and the rule of law. Official statistics underscore that solid foundation: overall crime fell steadily last year, violent offenses dropped significantly, and street robberies sank to their lowest level since official records began decades ago.',
+            'Yet modern criminal threats increasingly cross international borders through fiber-optic cables rather than dark street corners. Hosting global policing summits in Hong Kong demonstrated how international officers must cooperate closely to combat online scams, cross-border money laundering, and rapidly evolving digital deception networks.',
+            'Smart urban management is equally vital to Hong Kong\'s vibrant mega-event economy. Unlike sports stadiums built in distant suburbs, the sixty-thousand-seat Kai Tak Sports Park sits right inside a busy urban neighborhood, making smooth crowd dispersal an essential test after major international tournaments and concerts.',
+            'Moving tens of thousands of spectators safely onto public transport within twenty minutes—assisted by real-time digital passenger portals—showed how thoughtful planning supports a world-class city. Sustaining public safety, technological readiness, and community trust will remain crucial as Hong Kong welcomes more global visitors in the coming year.'
+          ]
+        },
+        {
+          id: 'ts-319962',
+          title: 'HK\'s infrastructure triumph: why visionary projects must proceed',
+          date: '23 Dec 2025',
+          url: 'https://www.thestandard.com.hk/editorial/article/319962/HKs-infrastructure-triumphwhy-visionary-projects-must-proceed',
+          paragraphs: [
+            'In the heart of one of the world\'s most crowded urban landscapes, an impressive engineering marvel now stands as proof of Hong Kong\'s remarkable capacity for transformation. The newly opened Central Kowloon Bypass, an eight-year construction undertaking, has redefined cross-harbor and urban connectivity, cutting travel time between Yau Ma Tei and Kai Tak from thirty minutes to just five.',
+            'This achievement is much more than a convenient new highway for commuters. It is a clear declaration that Hong Kong possesses the technical talent, financial strength, and practical determination to overcome tough geographical limits—including scarce land, steep hills, and dense neighborhoods—to improve daily life for ordinary citizens.',
+            'Every minute saved on busy roads translates directly into stronger economic productivity, cleaner air, and a healthier quality of life for working families. Time means everything in a competitive global city, which is why forward-looking investments in public transport and regional railways remain essential.',
+            'Learning from past engineering triumphs, Hong Kong must streamline approval processes, control construction budgets responsibly, and advance future projects like the Northern Metropolis with confidence. Delaying vital infrastructure would mean giving up immense social and economic benefits for the next generation.'
+          ]
+        },
+        {
+          id: 'ts-318459',
+          title: 'Hong Kong\'s design edge: turning density into destiny',
+          date: '04 Dec 2025',
+          url: 'https://www.thestandard.com.hk/editorial/article/318459/Hong-Kongs-design-edge-turning-density-into-destiny',
+          paragraphs: [
+            'In an era where leading global cities are defined not only by commerce but also by human creativity, Hong Kong stands at an exciting crossroads. Strengthening the city\'s position as an international design hub goes far beyond visual beauty; it offers a practical pathway to solving urgent local challenges, especially our compact living environment.',
+            'Hong Kong\'s dense urban landscape is simultaneously its toughest housing challenge and its greatest creative opportunity. Our city cannot simply construct taller concrete towers; architects and planners must design smarter living spaces. Clever interior layouts, natural ventilation, and welcoming neighborhood parks are essential to protect community wellbeing within limited square footage.',
+            'The upcoming development of the Northern Metropolis presents a rare chance to apply human-centric urban planning from the ground up. Integrating green walking trails, efficient clean transport, and barrier-free facilities for elderly residents can create a model sustainable district for the region.',
+            'Furthermore, strong regional confidence in Hong Kong\'s professional standards is a valuable asset. By sharing architectural, product, and urban design expertise with neighboring markets, creative young talent can turn smart problem-solving into a thriving economic engine for Hong Kong\'s future.'
+          ]
+        },
+        {
+          id: 'ts-308667',
+          title: 'Retaining talent and businesses: Hong Kong\'s long-term challenge',
+          date: '11 Aug 2025',
+          url: 'https://www.thestandard.com.hk/editorial/article/308667/Retaining-talent-and-businesses-Hong-Kongs-long-term-challenge',
+          paragraphs: [
+            'Hong Kong has achieved encouraging progress in welcoming overseas and mainland enterprises alongside skilled professionals through dedicated admission programs. With record numbers of registered companies and over two hundred thousand newcomers arriving with their families, fresh investment and diverse career opportunities have entered the local economy.',
+            'While attracting global professionals is an admirable first step, long-term retention remains the real test for policymakers. Importing skilled workers helps fill immediate workplace shortages, yet nurturing local young people through quality education and practical training is equally vital for balanced social growth.',
+            'Local universities now host growing numbers of international and regional students, and the city must do more to encourage these bright graduates to build lasting careers here. Reasonable housing costs, diverse schooling options for children, rich cultural events, and healthy work-life balance matter deeply when families decide where to settle.',
+            'Financial incentives alone cannot persuade talented people to call a city home. By building an inclusive, livable, and supportive community ecosystem where both local youths and arriving professionals can thrive together, Hong Kong can secure sustainable prosperity for decades ahead.'
+          ]
+        },
+        {
+          id: 'ts-325984',
+          title: 'China\'s 2026 growth target: a realistic blueprint, how Hong Kong can bolster the 15th Five-Year Plan',
+          date: '06 Mar 2026',
+          url: 'https://www.thestandard.com.hk/editorial/article/325984/Chinas-2026-growth-target-a-realistic-blueprint-how-Hong-Kong-can-bolster-the-15th-Five-Year-Plan',
+          paragraphs: [
+            'As the world\'s second-largest economy navigates global trade uncertainties, setting a pragmatic economic growth target of 4.5 to 5 percent for 2026 reflects a mature development strategy. Rather than chasing rapid expansion at any cost, this realistic blueprint prioritizes structural upgrading, risk prevention, green energy transition, and technological self-reliance.',
+            'As the nation\'s 15th Five-Year Plan begins, Hong Kong is uniquely positioned to play an indispensable role as a trusted super-connector bridging domestic innovation and international markets. Our city remains the world\'s leading offshore yuan center, enabling global capital to support emerging enterprises while offering transparent financial services.',
+            'Equally important, mainland technology and manufacturing companies expanding overseas rely on Hong Kong\'s bilingual professionals. From international legal arbitration to accounting and green finance consulting, the city provides globally recognized standards that help regional brands enter unfamiliar overseas markets smoothly.',
+            'Supported by world-class local universities and cross-border research zones, Hong Kong can accelerate breakthroughs in biotechnology, clean energy, and artificial intelligence. Combining international openness with scientific collaboration will create rewarding career pathways for Hong Kong\'s younger generation.'
+          ]
+        }
+      ];
+
+      // Common functional stopwords excluded from Cloze target selection
+      const STOPWORDS = new Set([
+        'about', 'above', 'after', 'again', 'against', 'almost', 'alone', 'along', 'already', 'also',
+        'although', 'always', 'among', 'another', 'around', 'because', 'become', 'becomes', 'before',
+        'behind', 'being', 'below', 'between', 'beyond', 'both', 'cannot', 'could', 'despite', 'during',
+        'either', 'enough', 'every', 'first', 'found', 'further', 'given', 'having', 'however', 'itself',
+        'large', 'later', 'least', 'local', 'making', 'might', 'modern', 'moreover', 'mostly', 'nearly',
+        'never', 'often', 'other', 'others', 'overall', 'perhaps', 'quite', 'rather', 'really', 'recent',
+        'several', 'shall', 'should', 'simply', 'since', 'small', 'still', 'such', 'their', 'them',
+        'then', 'there', 'therefore', 'these', 'they', 'thing', 'things', 'think', 'third', 'thirty',
+        'those', 'though', 'three', 'through', 'today', 'together', 'toward', 'towards', 'twenty',
+        'under', 'unless', 'until', 'using', 'various', 'very', 'where', 'whether', 'which', 'while',
+        'whose', 'within', 'without', 'would', 'years', 'young'
+      ]);
+
+      // =========================================================================
+      // 2. State Management & Safe LocalStorage Helpers
+      // =========================================================================
+      const DAILY_CAP_MAX = 20;
+      const IDLE_TIMEOUT_SECONDS = 45;
+      const MIN_READING_SECONDS = 180; // 3 minutes strict minimum
+
+      function getTodayDateKey() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      const memoryStorageFallback = {};
+
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key)
+            ? memoryStorageFallback[key]
+            : null;
+        }
+      }
+
+      function safeSetStorage(key, value) {
+        memoryStorageFallback[key] = String(value);
+        try {
+          window.localStorage.setItem(key, String(value));
+        } catch (e) {
+          console.warn('localStorage write restricted in sandbox, kept in memory:', e);
+        }
+      }
+
+      function getDailyPointsEarned() {
+        const key = `TS_EDITORIAL_POINTS_${getTodayDateKey()}`;
+        const raw = safeGetStorage(key);
+        const parsed = parseInt(raw || '0', 10);
+        return Number.isFinite(parsed) ? Math.min(DAILY_CAP_MAX, Math.max(0, parsed)) : 0;
+      }
+
+      function setDailyPointsEarned(pts) {
+        const key = `TS_EDITORIAL_POINTS_${getTodayDateKey()}`;
+        safeSetStorage(key, Math.min(DAILY_CAP_MAX, Math.max(0, pts)));
+      }
+
+      const state = {
+        currentArticle: null,
+        wordCount: 0,
+        targetSeconds: MIN_READING_SECONDS,
+        elapsedSeconds: 0,
+        lastInteractionTime: Date.now(),
+        isTabPaused: false,
+        isIdlePaused: false,
+        isSpeaking: false,
+        activeWordSpan: null,
+        activeCleanWord: '',
+
+        // Stage 1: 3 collected vocabulary items [{ word, meaning }]
+        vocabList: [],
+
+        // Stage 2: 3 dynamic cloze items [{ id, sentenceBefore, sentenceAfter, answer, options, selected, solved, cooldownUntil }]
+        clozeItems: [],
+
+        // Stage 3: Mood & Reflection
+        selectedMood: '',
+        reflectionText: '',
+
+        // Claim Status
+        dailyPoints: getDailyPointsEarned(),
+        claimedInThisSession: false
+      };
+
+      // =========================================================================
+      // 3. DOM Elements Cache
+      // =========================================================================
+      const el = {
+        fetchStatusBadge: document.getElementById('fetch-status-badge'),
+        dailyCapPill: document.getElementById('daily-cap-pill'),
+        dailyPointsText: document.getElementById('daily-points-text'),
+        timerStatusDot: document.getElementById('timer-status-dot'),
+        readingTimerLabel: document.getElementById('reading-timer-label'),
+        timerSubHint: document.getElementById('timer-sub-hint'),
+        readingProgressBar: document.getElementById('reading-progress-bar'),
+        tabPauseBanner: document.getElementById('tab-pause-banner'),
+        idlePauseBanner: document.getElementById('idle-pause-banner'),
+        btnResumeTab: document.getElementById('btn-resume-tab'),
+        btnResumeIdle: document.getElementById('btn-resume-idle'),
+
+        // Article Reader
+        articleCategoryLabel: document.getElementById('article-category-label'),
+        articleDateLabel: document.getElementById('article-date-label'),
+        articleTitle: document.getElementById('article-title'),
+        articleWordcountBadge: document.getElementById('article-wordcount-badge'),
+        articleTargetTimeBadge: document.getElementById('article-target-time-badge'),
+        articleSourceLink: document.getElementById('article-source-link'),
+        articleBodyContainer: document.getElementById('article-body-container'),
+
+        // TTS Controls
+        btnTtsNormal: document.getElementById('btn-tts-normal'),
+        btnTtsSlow: document.getElementById('btn-tts-slow'),
+        btnTtsPause: document.getElementById('btn-tts-pause'),
+        ttsStatusIndicator: document.getElementById('tts-status-indicator'),
+
+        // Word Popover
+        wordPopover: document.getElementById('word-popover'),
+        popWordText: document.getElementById('pop-word-text'),
+        popWordLenBadge: document.getElementById('pop-word-len-badge'),
+        btnClosePopover: document.getElementById('btn-close-popover'),
+        btnPopSpeak: document.getElementById('btn-pop-speak'),
+        btnPopCambridge: document.getElementById('btn-pop-cambridge'),
+        btnPopTranslate: document.getElementById('btn-pop-translate'),
+        btnPopCollect: document.getElementById('btn-pop-collect'),
+        popCollectHint: document.getElementById('pop-collect-hint'),
+
+        // Quests
+        stage1StatusBadge: document.getElementById('stage1-status-badge'),
+        vocabSlotsContainer: document.getElementById('vocab-slots-container'),
+        stage1ValidationMsg: document.getElementById('stage1-validation-msg'),
+
+        stage2StatusBadge: document.getElementById('stage2-status-badge'),
+        clozeQuestionsContainer: document.getElementById('cloze-questions-container'),
+
+        stage3StatusBadge: document.getElementById('stage3-status-badge'),
+        moodButtonsGroup: document.getElementById('mood-buttons-group'),
+        reflectionTextarea: document.getElementById('reflection-textarea'),
+        chineseCharCounter: document.getElementById('chinese-char-counter'),
+        stage3ValidationMsg: document.getElementById('stage3-validation-msg'),
+
+        // Checklist & Submit
+        checkItemTimer: document.getElementById('check-item-timer'),
+        checkItemStage1: document.getElementById('check-item-stage1'),
+        checkItemStage2: document.getElementById('check-item-stage2'),
+        checkItemStage3: document.getElementById('check-item-stage3'),
+        btnClaimPoints: document.getElementById('btn-claim-points'),
+
+        // Completion Card
+        completionCardSection: document.getElementById('completion-card-section'),
+        confettiStage: document.getElementById('confetti-stage'),
+        summaryArticleTitle: document.getElementById('summary-article-title'),
+        summaryArticleDate: document.getElementById('summary-article-date'),
+        summaryReadingTime: document.getElementById('summary-reading-time'),
+        summaryMoodTag: document.getElementById('summary-mood-tag'),
+        summaryVocabList: document.getElementById('summary-vocab-list'),
+        summaryReflectionText: document.getElementById('summary-reflection-text'),
+        btnBackToReader: document.getElementById('btn-back-to-reader'),
+
+        // Modal
+        btnOpenModalMobile: document.getElementById('btn-open-modal-mobile'),
+        btnOpenModalDesktop: document.getElementById('btn-open-modal-desktop'),
+        articleModal: document.getElementById('article-modal'),
+        btnCloseModal: document.getElementById('btn-close-modal'),
+        btnCancelModal: document.getElementById('btn-cancel-modal'),
+        btnRetryAutofetch: document.getElementById('btn-retry-autofetch'),
+        curatedListContainer: document.getElementById('curated-list-container'),
+        manualTitleInput: document.getElementById('manual-title-input'),
+        manualBodyInput: document.getElementById('manual-body-input'),
+        manualErrorMsg: document.getElementById('manual-error-msg'),
+        btnApplyManual: document.getElementById('btn-apply-manual')
+      };
+
+      // =========================================================================
+      // 4. Utility Helpers
+      // =========================================================================
+      function formatMMSS(totalSec) {
+        const sec = Math.max(0, Math.floor(totalSec));
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function extractChineseChars(str) {
+        const matches = String(str || '').match(/[\u4e00-\u9fff]/g);
+        return matches ? matches : [];
+      }
+
+      function hasExcessiveRepetition(chineseChars) {
+        if (chineseChars.length < 15) return false;
+        const uniqueSet = new Set(chineseChars);
+        // Reject strings like "哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈" or only 1-3 repeated unique characters
+        if (uniqueSet.size < 5) return true;
+        // Also check if any single character makes up >= 60% of all Chinese characters
+        const freq = {};
+        for (const ch of chineseChars) {
+          freq[ch] = (freq[ch] || 0) + 1;
+          if (freq[ch] / chineseChars.length >= 0.6) return true;
+        }
+        return false;
+      }
+
+      // =========================================================================
+      // 5. Auto-Fetch Engine (CORS Proxies + 4-Second Seamless Fallback)
+      // =========================================================================
+      async function fetchWithTimeout(url, timeoutMs) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { signal: controller.signal });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.text();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function fetchViaProxy(targetUrl, proxyIndex, timeoutMs) {
+        if (proxyIndex === 0) {
+          const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`;
+          const raw = await fetchWithTimeout(proxyUrl, timeoutMs);
+          const json = JSON.parse(raw);
+          if (!json || !json.contents) throw new Error('Empty allorigins payload');
+          return json.contents;
+        } else {
+          const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`;
+          return await fetchWithTimeout(proxyUrl, timeoutMs);
+        }
+      }
+
+      function parseEditorialArticleHtml(html, articleUrl) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+
+        let title = '';
+        const h1 = doc.querySelector('h1');
+        if (h1 && h1.textContent.trim().length > 8) {
+          title = h1.textContent.trim();
+        } else {
+          const ogTitle = doc.querySelector('meta[property="og:title"]');
+          if (ogTitle && ogTitle.getAttribute('content')) {
+            title = ogTitle.getAttribute('content').replace(/\s*\|\s*The Standard.*$/i, '').trim();
+          }
+        }
+
+        let dateStr = getTodayDateKey();
+        const timeEl = doc.querySelector('time') || doc.querySelector('[class*="date"]');
+        if (timeEl && timeEl.textContent.trim().length >= 6 && timeEl.textContent.trim().length <= 32) {
+          dateStr = timeEl.textContent.trim();
+        }
+
+        // Gather clean paragraphs
+        const rawPs = Array.from(doc.querySelectorAll('article p, .article-content p, .content p, main p, p'));
+        const paragraphs = [];
+        const seen = new Set();
+
+        for (const p of rawPs) {
+          const txt = p.textContent.replace(/\s+/g, ' ').trim();
+          if (txt.length < 65) continue;
+          if (/download the standard app|all rights reserved|sing tao news|cookie|advertisement|scroll to continue/i.test(txt)) {
+            continue;
+          }
+          const englishWords = txt.match(/[A-Za-z]{2,}/g) || [];
+          if (englishWords.length < 10) continue;
+          if (seen.has(txt)) continue;
+          seen.add(txt);
+          paragraphs.push(txt);
+          if (paragraphs.length >= 6) break;
+        }
+
+        const totalWords = paragraphs.join(' ').split(/\s+/).filter(Boolean).length;
+        if (!title || paragraphs.length < 3 || totalWords < 130) {
+          throw new Error('Parsed article content insufficient');
+        }
+
+        return {
+          id: 'live-fetched',
+          title,
+          date: dateStr,
+          url: articleUrl,
+          paragraphs
+        };
+      }
+
+      async function attemptLiveEditorialFetch() {
+        const editorialListUrl = 'https://www.thestandard.com.hk/editorial';
+
+        for (let proxyIdx = 0; proxyIdx < 2; proxyIdx++) {
+          try {
+            const listHtml = await fetchViaProxy(editorialListUrl, proxyIdx, 1900);
+            const match = listHtml.match(/href=["']((?:https?:\/\/www\.thestandard\.com\.hk)?\/editorial\/article\/[^"'#?]+)["']/i);
+            if (!match || !match[1]) continue;
+
+            const latestUrl = match[1].startsWith('http')
+              ? match[1]
+              : `about:invalid#zPythonSafez`;
+
+            const articleHtml = await fetchViaProxy(latestUrl, proxyIdx, 1900);
+            return parseEditorialArticleHtml(articleHtml, latestUrl);
+          } catch (err) {
+            // Proceed to next proxy or fallback silently
+          }
+        }
+        throw new Error('Live proxies timed out or blocked by CORS');
+      }
+
+      function getCuratedArticleForToday() {
+        const now = new Date();
+        const daySeed = now.getFullYear() * 1000 + (now.getMonth() + 1) * 32 + now.getDate();
+        const index = daySeed % CURATED_EDITORIALS.length;
+        return CURATED_EDITORIALS[index];
+      }
+
+      async function initEditorialAutoFetch(isManualRetry) {
+        if (isManualRetry) {
+          el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium';
+          el.fetchStatusBadge.textContent = '⏳ 正在重新連線抓取《The Standard》最新社論...';
+        }
+
+        // Strict 4-second ceiling race so students NEVER wait > 4s or see errors
+        let timerId = null;
+        const timeoutFallbackPromise = new Promise((resolve) => {
+          timerId = setTimeout(() => {
+            resolve({ source: 'curated', article: getCuratedArticleForToday() });
+          }, 3900);
+        });
+
+        const liveFetchPromise = attemptLiveEditorialFetch()
+          .then((article) => ({ source: 'live', article }))
+          .catch(() => ({ source: 'curated', article: getCuratedArticleForToday() }));
+
+        const outcome = await Promise.race([liveFetchPromise, timeoutFallbackPromise]);
+        if (timerId) clearTimeout(timerId);
+
+        if (outcome.source === 'live') {
+          el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold';
+          el.fetchStatusBadge.textContent = '🌐 已即時連線載入《The Standard》最新社論';
+        } else {
+          el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold';
+          el.fetchStatusBadge.textContent = '📚 今日精選《The Standard》真實社論（極速保底通道）';
+        }
+
+        loadArticleIntoReader(outcome.article);
+      }
+
+      // =========================================================================
+      // 6. Interactive Reader & Dynamic Cloze Generator
+      // =========================================================================
+      function loadArticleIntoReader(article, sourceTagText) {
+        stopSpeech();
+        hideWordPopover();
+
+        state.currentArticle = article;
+        if (sourceTagText) {
+          el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-semibold';
+          el.fetchStatusBadge.textContent = sourceTagText;
+        }
+
+        // Compute word count & realistic reading time (~75 wpm for weaker S4 students, min 180s)
+        const allText = article.paragraphs.join(' ');
+        const words = allText.match(/[A-Za-z0-9'-]+/g) || [];
+        state.wordCount = words.length;
+        const calculatedSeconds = Math.ceil((state.wordCount / 75) * 60);
+        state.targetSeconds = Math.max(MIN_READING_SECONDS, Math.min(240, calculatedSeconds));
+
+        // Reset quest progress for the newly loaded article
+        state.elapsedSeconds = 0;
+        state.vocabList = [];
+        state.selectedMood = '';
+        state.reflectionText = '';
+        el.reflectionTextarea.value = '';
+        updateMoodButtonsUI();
+        updateChineseCounterUI();
+
+        // Update article metadata UI
+        el.articleTitle.textContent = article.title;
+        el.articleDateLabel.textContent = article.date || getTodayDateKey();
+        el.articleWordcountBadge.textContent = `全文約 ${state.wordCount} 字`;
+        el.articleTargetTimeBadge.textContent = `合理閱讀目標：${formatMMSS(state.targetSeconds)}`;
+        if (article.url && /^https:\/\/www\.thestandard\.com\.hk/i.test(article.url)) {
+          el.articleSourceLink.href = article.url;
+        } else {
+          el.articleSourceLink.href = 'https://www.thestandard.com.hk/editorial';
+        }
+
+        renderInteractiveParagraphs(article.paragraphs);
+        renderVocabSlots();
+        generateClozeQuestions(article.paragraphs);
+        renderClozeQuestions();
+        updateTimerUI();
+        updateChecklistAndClaimButton();
+      }
+
+      function renderInteractiveParagraphs(paragraphs) {
+        el.articleBodyContainer.innerHTML = '';
+
+        paragraphs.forEach((paraText) => {
+          const p = document.createElement('p');
+          p.className = 'reader-paragraph';
+
+          // Split keeping whitespace and punctuation intact while wrapping every English word in <span>
+          const tokens = paraText.split(/([A-Za-z]+(?:'[A-Za-z]+)?)/g);
+          tokens.forEach((tok) => {
+            if (!tok) return;
+            if (/^[A-Za-z]+(?:'[A-Za-z]+)?$/.test(tok)) {
+              const cleanAlpha = tok.replace(/[^A-Za-z]/g, '');
+              const span = document.createElement('span');
+              span.className = 'reader-word';
+              span.textContent = tok;
+              span.dataset.word = cleanAlpha;
+              span.setAttribute('role', 'button');
+              span.setAttribute('tabindex', '0');
+              p.appendChild(span);
+            } else {
+              p.appendChild(document.createTextNode(tok));
+            }
+          });
+
+          el.articleBodyContainer.appendChild(p);
+        });
+
+        refreshCollectedWordHighlights();
+      }
+
+      function refreshCollectedWordHighlights() {
+        const collectedSet = new Set(state.vocabList.map((item) => item.word.toLowerCase()));
+        const spans = el.articleBodyContainer.querySelectorAll('.reader-word');
+        spans.forEach((sp) => {
+          const w = (sp.dataset.word || '').toLowerCase();
+          if (collectedSet.has(w)) {
+            sp.classList.add('word-collected');
+          } else {
+            sp.classList.remove('word-collected');
+          }
+        });
+      }
+
+      // =========================================================================
+      // 7. Word Click -> Instant Pronunciation + Floating Lookup & Collect Toolbar
+      // =========================================================================
+      function speakSingleWord(word) {
+        if (!('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          state.isSpeaking = false;
+          el.ttsStatusIndicator.textContent = `🔊 發音：${word}`;
+          const utter = new SpeechSynthesisUtterance(word);
+          utter.lang = 'en-GB';
+          utter.rate = 0.9;
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          console.warn('Speech synthesis unavailable:', err);
+        }
+      }
+
+      function showWordPopoverForSpan(spanEl) {
+        const rawWord = spanEl.dataset.word || spanEl.textContent.trim();
+        const cleanWord = rawWord.replace(/[^A-Za-z]/g, '');
+        if (!cleanWord) return;
+
+        if (state.activeWordSpan) {
+          state.activeWordSpan.classList.remove('word-active');
+        }
+        state.activeWordSpan = spanEl;
+        state.activeCleanWord = cleanWord;
+        spanEl.classList.add('word-active');
+
+        // 1. Immediate English pronunciation
+        speakSingleWord(cleanWord);
+
+        // 2. Populate popover content
+        el.popWordText.textContent = cleanWord;
+        el.popWordLenBadge.textContent = `${cleanWord.length} 個字母`;
+
+        updatePopoverCollectButtonState();
+
+        // Position near clicked word safely inside viewport
+        el.wordPopover.classList.remove('hidden-pop');
+        const rect = spanEl.getBoundingClientRect();
+        const popWidth = Math.min(320, window.innerWidth - 24);
+        const popHeight = el.wordPopover.offsetHeight || 190;
+
+        let left = rect.left + rect.width / 2 - popWidth / 2;
+        left = Math.max(12, Math.min(left, window.innerWidth - popWidth - 12));
+
+        let top = rect.bottom + 10;
+        if (top + popHeight > window.innerHeight - 12) {
+          top = Math.max(12, rect.top - popHeight - 10);
+        }
+
+        el.wordPopover.style.left = `${left}px`;
+        el.wordPopover.style.top = `${top}px`;
+      }
+
+      function updatePopoverCollectButtonState() {
+        const word = state.activeCleanWord;
+        const count = state.vocabList.length;
+        const alreadyCollected = state.vocabList.some((v) => v.word.toLowerCase() === word.toLowerCase());
+
+        el.popCollectHint.classList.add('hidden');
+
+        if (alreadyCollected) {
+          el.btnPopCollect.disabled = true;
+          el.btnPopCollect.className = 'w-full py-2 px-3 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold cursor-default';
+          el.btnPopCollect.textContent = `✅ 已在生字本中（進度 ${count}/3）`;
+        } else if (word.length < 5) {
+          el.btnPopCollect.disabled = true;
+          el.btnPopCollect.className = 'w-full py-2 px-3 rounded-lg bg-slate-200 text-slate-500 text-xs font-bold cursor-not-allowed';
+          el.btnPopCollect.textContent = `⚠️ 需至少 5 個字母才可收集（進度 ${count}/3）`;
+          el.popCollectHint.textContent = `「${word}」只有 ${word.length} 個字母，請挑選較長的重點單字！`;
+          el.popCollectHint.classList.remove('hidden');
+        } else if (count >= 3) {
+          el.btnPopCollect.disabled = true;
+          el.btnPopCollect.className = 'w-full py-2 px-3 rounded-lg bg-slate-200 text-slate-600 text-xs font-bold cursor-not-allowed';
+          el.btnPopCollect.textContent = `📦 今日生字本已滿（進度 3/3）`;
+          el.popCollectHint.textContent = '如需更換單字，可先在右方關卡一刪除舊單字。';
+          el.popCollectHint.classList.remove('hidden');
+        } else {
+          el.btnPopCollect.disabled = false;
+          el.btnPopCollect.className = 'w-full py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white text-xs font-bold transition shadow-sm cursor-pointer';
+          el.btnPopCollect.textContent = `➕ 加入今日生字本（進度 ${count}/3）`;
+        }
+      }
+
+      function hideWordPopover() {
+        el.wordPopover.classList.add('hidden-pop');
+        if (state.activeWordSpan) {
+          state.activeWordSpan.classList.remove('word-active');
+          state.activeWordSpan = null;
+        }
+      }
+
+      // =========================================================================
+      // 8. Full-Article Read-Aloud Controls (1.0x, 0.8x Slow, Pause)
+      // =========================================================================
+      function startFullArticleSpeech(rate) {
+        registerUserActivity();
+        if (!('speechSynthesis' in window) || !state.currentArticle) {
+          el.ttsStatusIndicator.textContent = '⚠️ 此瀏覽器不支援語音朗讀';
+          return;
+        }
+        try {
+          // If paused and user clicks same mode, cancel and speak cleanly for reliability across browsers
+          window.speechSynthesis.cancel();
+          const fullText = `${state.currentArticle.title}. ${state.currentArticle.paragraphs.join(' ')}`;
+          const utter = new SpeechSynthesisUtterance(fullText);
+          utter.lang = 'en-GB';
+          utter.rate = rate;
+
+          utter.onstart = () => {
+            state.isSpeaking = true;
+            el.ttsStatusIndicator.textContent = rate < 1
+              ? '🐢 正在以 0.8x 慢速伴讀全文...'
+              : '▶️ 正在朗讀社論全文...';
+          };
+          utter.onend = () => {
+            state.isSpeaking = false;
+            el.ttsStatusIndicator.textContent = '✅ 全文朗讀完畢';
+          };
+          utter.onerror = () => {
+            state.isSpeaking = false;
+            el.ttsStatusIndicator.textContent = '💡 點擊文中單字可聽發音';
+          };
+
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          state.isSpeaking = false;
+        }
+      }
+
+      function pauseOrStopSpeech() {
+        registerUserActivity();
+        if (!('speechSynthesis' in window)) return;
+        try {
+          if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+            window.speechSynthesis.pause();
+            state.isSpeaking = false;
+            el.ttsStatusIndicator.textContent = '⏸️ 語音朗讀已暫停';
+          } else {
+            window.speechSynthesis.cancel();
+            state.isSpeaking = false;
+            el.ttsStatusIndicator.textContent = '⏹️ 已停止語音朗讀';
+          }
+        } catch (err) {
+          state.isSpeaking = false;
+        }
+      }
+
+      function stopSpeech() {
+        if (!('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+        state.isSpeaking = false;
+      }
+
+      // =========================================================================
+      // 9. Realistic Reading Timer & Anti-AFK / Anti-Tab-Switch Engine
+      // =========================================================================
+      function registerUserActivity() {
+        state.lastInteractionTime = Date.now();
+        if (state.isIdlePaused) {
+          state.isIdlePaused = false;
+          el.idlePauseBanner.classList.add('hidden');
+          updateTimerUI();
+        }
+        if (state.isTabPaused && document.visibilityState === 'visible') {
+          state.isTabPaused = false;
+          el.tabPauseBanner.classList.add('hidden');
+          updateTimerUI();
+        }
+      }
+
+      function triggerTabPause() {
+        if (state.elapsedSeconds >= state.targetSeconds) return;
+        state.isTabPaused = true;
+        el.tabPauseBanner.classList.remove('hidden');
+        updateTimerUI();
+      }
+
+      function updateTimerUI() {
+        const pct = Math.min(100, Math.round((state.elapsedSeconds / state.targetSeconds) * 100));
+        el.readingProgressBar.style.width = `${pct}%`;
+        el.readingTimerLabel.textContent = `專注閱讀時間：${formatMMSS(state.elapsedSeconds)} / ${formatMMSS(state.targetSeconds)}`;
+
+        if (state.elapsedSeconds >= state.targetSeconds) {
+          el.timerStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block';
+          el.readingProgressBar.className = 'h-full bg-emerald-600 rounded-full transition-all duration-300';
+          el.timerSubHint.textContent = '✅ 已達成合理閱讀時間！完成右側三關任務即可領取積分';
+          el.tabPauseBanner.classList.add('hidden');
+          el.idlePauseBanner.classList.add('hidden');
+        } else if (state.isTabPaused) {
+          el.timerStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 inline-block';
+          el.readingProgressBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-300';
+          el.timerSubHint.textContent = '⏸️ 切換分頁或視窗失焦，計時已暫停';
+        } else if (state.isIdlePaused) {
+          el.timerStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block';
+          el.readingProgressBar.className = 'h-full bg-indigo-500 rounded-full transition-all duration-300';
+          el.timerSubHint.textContent = '💤 閒置超過 45 秒，請點擊單字或滾動文章以繼續計時';
+        } else {
+          el.timerStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse inline-block';
+          el.readingProgressBar.className = 'h-full bg-blue-600 rounded-full transition-all duration-300';
+          el.timerSubHint.textContent = '⏱️ 專注閱讀計時中（點擊單字查字典可同時完成關卡一）';
+        }
+      }
+
+      // Main 1-second heartbeat for reading timer + Cloze cooldown countdowns
+      setInterval(() => {
+        // 1. Update Cloze cooldown buttons if any active
+        updateClozeCooldownUI();
+
+        // 2. Reading timer progression
+        if (!state.currentArticle) return;
+
+        if (document.visibilityState !== 'visible') {
+          triggerTabPause();
+          return;
+        }
+
+        // Check 45s idle (unless speech synthesis is actively reading aloud)
+        const speechActive = state.isSpeaking && ('speechSynthesis' in window) && window.speechSynthesis.speaking && !window.speechSynthesis.paused;
+        if (speechActive) {
+          state.lastInteractionTime = Date.now();
+        }
+
+        const idleSeconds = (Date.now() - state.lastInteractionTime) / 1000;
+        if (idleSeconds >= IDLE_TIMEOUT_SECONDS && state.elapsedSeconds < state.targetSeconds) {
+          if (!state.isIdlePaused) {
+            state.isIdlePaused = true;
+            el.idlePauseBanner.classList.remove('hidden');
+            updateTimerUI();
+          }
+          return;
+        }
+
+        if (!state.isTabPaused && !state.isIdlePaused) {
+          state.elapsedSeconds += 1;
+          updateTimerUI();
+          updateChecklistAndClaimButton();
+        }
+      }, 1000);
+
+      // =========================================================================
+      // 10. Stage 1: Click-to-Collect Vocabulary & Chinese Meaning Validation
+      // =========================================================================
+      function renderVocabSlots() {
+        el.vocabSlotsContainer.innerHTML = '';
+
+        for (let i = 0; i < 3; i++) {
+          const item = state.vocabList[i];
+          const row = document.createElement('div');
+
+          if (!item) {
+            row.className = 'rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-3.5 py-3 flex items-center justify-between text-xs text-slate-400';
+            row.innerHTML = `
+              <span>生字格 #${i + 1}：請從左側文章點擊 ≥ 5 個字母的單字</span>
+              <span class="font-semibold">待收集</span>
+            `;
+          } else {
+            row.className = 'rounded-xl border border-amber-200 bg-amber-50/50 p-3';
+            row.innerHTML = `
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-amber-200/80 text-amber-950 font-extrabold text-xs">#${i + 1}</span>
+                  <span class="font-extrabold text-sm text-slate-900">${escapeHtml(item.word)}</span>
+                  <button type="button" data-speak-vocab="${escapeHtml(item.word)}" class="text-xs text-blue-700 hover:underline font-semibold">🔊 發音</button>
+                </div>
+                <button type="button" data-remove-vocab="${i}" class="text-xs text-rose-600 hover:text-rose-800 font-bold px-1.5 py-0.5 rounded hover:bg-rose-50">
+                  移除 ✕
+                </button>
+              </div>
+              <input
+                type="text"
+                data-vocab-input="${i}"
+                value="${escapeHtml(item.meaning)}"
+                placeholder="請輸入「${escapeHtml(item.word)}」的中文解釋（必填中文字）"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            `;
+          }
+
+          el.vocabSlotsContainer.appendChild(row);
+        }
+
+        validateStage1(false);
+      }
+
+      function validateStage1(showDetailedHint) {
+        const count = state.vocabList.length;
+        if (count < 3) {
+          el.stage1StatusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+          el.stage1StatusBadge.textContent = `已收集 ${count} / 3`;
+          el.stage1ValidationMsg.classList.add('hidden');
+          return false;
+        }
+
+        const meanings = state.vocabList.map((v) => v.meaning.trim());
+        for (let i = 0; i < 3; i++) {
+          if (extractChineseChars(meanings[i]).length < 1) {
+            el.stage1StatusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+            el.stage1StatusBadge.textContent = '待填中文解釋';
+            if (showDetailedHint || meanings[i].length > 0) {
+              el.stage1ValidationMsg.textContent = `⚠️ 請為單字「${state.vocabList[i].word}」填寫包含至少 1 個中文字的解釋。`;
+              el.stage1ValidationMsg.classList.remove('hidden');
+            } else {
+              el.stage1ValidationMsg.classList.add('hidden');
+            }
+            return false;
+          }
+        }
+
+        // Check uniqueness of the 3 Chinese meanings
+        const normalizedSet = new Set(meanings.map((m) => m.replace(/\s+/g, '')));
+        if (normalizedSet.size < 3) {
+          el.stage1StatusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
+          el.stage1StatusBadge.textContent = '解釋重複';
+          el.stage1ValidationMsg.textContent = '⚠️ 3 個單字的中文解釋不能完全相同，請填寫各自正確的中文意思。';
+          el.stage1ValidationMsg.classList.remove('hidden');
+          return false;
+        }
+
+        el.stage1StatusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        el.stage1StatusBadge.textContent = '✅ 已完成 (3/3)';
+        el.stage1ValidationMsg.classList.add('hidden');
+        return true;
+      }
+
+      // =========================================================================
+      // 11. Stage 2: Dynamic 3-Question Cloze Test + 10s Wrong Answer Cooldown
+      // =========================================================================
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function generateClozeQuestions(paragraphs) {
+        // Collect pool of candidate words (>= 5 letters, non-stopword) from entire article for distractors
+        const allWordsPool = [];
+        const seenLower = new Set();
+
+        paragraphs.forEach((p) => {
+          const matches = p.match(/\b[A-Za-z]{5,}\b/g) || [];
+          matches.forEach((w) => {
+            const lw = w.toLowerCase();
+            if (!STOPWORDS.has(lw) && !seenLower.has(lw)) {
+              seenLower.add(lw);
+              allWordsPool.push(w);
+            }
+          });
+        });
+
+        // Extract sentences organized by paragraph to ensure spread across different paragraphs
+        const sentenceCandidates = [];
+        paragraphs.forEach((p, pIdx) => {
+          const sentences = p.match(/[^.!?]+[.!?]+/g) || [p];
+          sentences.forEach((s) => {
+            const cleanS = s.trim();
+            const candidatesInS = (cleanS.match(/\b[A-Za-z]{6,}\b/g) || []).filter(
+              (w) => !STOPWORDS.has(w.toLowerCase())
+            );
+            if (cleanS.length >= 45 && candidatesInS.length >= 1) {
+              sentenceCandidates.push({
+                pIdx,
+                sentence: cleanS,
+                targetWord: candidatesInS[Math.floor(candidatesInS.length / 2)]
+              });
+            }
+          });
+        });
+
+        // Pick 3 sentences from distinct paragraphs when possible
+        const chosen = [];
+        const usedParagraphs = new Set();
+        const usedTargets = new Set();
+
+        for (const cand of sentenceCandidates) {
+          if (chosen.length >= 3) break;
+          const lw = cand.targetWord.toLowerCase();
+          if (!usedParagraphs.has(cand.pIdx) && !usedTargets.has(lw)) {
+            chosen.push(cand);
+            usedParagraphs.add(cand.pIdx);
+            usedTargets.add(lw);
+          }
+        }
+
+        // Fill remaining if article has fewer than 3 paragraphs
+        for (const cand of sentenceCandidates) {
+          if (chosen.length >= 3) break;
+          const lw = cand.targetWord.toLowerCase();
+          if (!chosen.includes(cand) && !usedTargets.has(lw)) {
+            chosen.push(cand);
+            usedTargets.add(lw);
+          }
+        }
+
+        state.clozeItems = chosen.map((item, idx) => {
+          const escapedWord = item.targetWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const regex = new RegExp(`\\b${escapedWord}\\b`);
+          const parts = item.sentence.split(regex);
+          const sentenceBefore = parts[0] || '';
+          const sentenceAfter = parts.slice(1).join(item.targetWord) || '';
+
+          // Pick 3 distractors from the same article
+          const distractors = shuffleArray(
+            allWordsPool.filter((w) => w.toLowerCase() !== item.targetWord.toLowerCase())
+          ).slice(0, 3);
+
+          // Fallback distractors only if custom short text lacked enough words
+          const backupPool = ['government', 'community', 'development', 'technology'];
+          for (const bw of backupPool) {
+            if (distractors.length >= 3) break;
+            if (bw !== item.targetWord.toLowerCase() && !distractors.some((d) => d.toLowerCase() === bw)) {
+              distractors.push(bw);
+            }
+          }
+
+          // Match casing style only if target is lowercase
+          const normalizedDistractors = distractors.map((d) =>
+            item.targetWord[0] === item.targetWord[0].toLowerCase() ? d.toLowerCase() : d
+          );
+
+          return {
+            id: idx,
+            sentenceBefore,
+            sentenceAfter,
+            answer: item.targetWord,
+            options: shuffleArray([item.targetWord, ...normalizedDistractors]),
+            solved: false,
+            wrongSelection: '',
+            cooldownUntil: 0
+          };
+        });
+      }
+
+      function renderClozeQuestions() {
+        el.clozeQuestionsContainer.innerHTML = '';
+        const now = Date.now();
+
+        state.clozeItems.forEach((q, qIdx) => {
+          const remainingCooldown = Math.max(0, Math.ceil((q.cooldownUntil - now) / 1000));
+          const isCoolingDown = remainingCooldown > 0 && !q.solved;
+
+          const card = document.createElement('div');
+          card.className = q.solved
+            ? 'rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5'
+            : 'rounded-xl border border-slate-200 bg-slate-50/70 p-3.5';
+
+          const blankBadge = q.solved
+            ? `<span class="inline-block px-2 py-0.5 mx-1 rounded bg-emerald-600 text-white font-bold">${escapeHtml(q.answer)}</span>`
+            : `<span class="inline-block px-3 py-0.5 mx-1 rounded bg-blue-100 text-blue-800 font-bold border border-blue-300">____(${qIdx + 1})____</span>`;
+
+          let optionsHtml = '<div class="grid grid-cols-2 gap-2 mt-3">';
+          q.options.forEach((opt) => {
+            const isCorrectOpt = opt === q.answer;
+            let btnClass = 'px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition text-center ';
+
+            if (q.solved) {
+              btnClass += isCorrectOpt
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-white/60 text-slate-400 border-slate-200 cursor-default';
+            } else if (isCoolingDown) {
+              btnClass += opt === q.wrongSelection
+                ? 'bg-rose-100 text-rose-700 border-rose-300 cursor-not-allowed'
+                : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
+            } else {
+              btnClass += 'bg-white hover:bg-blue-50 hover:border-blue-400 text-slate-800 border-slate-300 shadow-sm cursor-pointer';
+            }
+
+            const disabledAttr = q.solved || isCoolingDown ? 'disabled' : '';
+            optionsHtml += `
+              <button type="button" data-cloze-q="${qIdx}" data-cloze-opt="${escapeHtml(opt)}" ${disabledAttr} class="${btnClass}">
+                ${escapeHtml(opt)}
+              </button>
+            `;
+          });
+          optionsHtml += '</div>';
+
+          const feedbackHtml = q.solved
+            ? `<div class="mt-2 text-xs font-bold text-emerald-700">✅ 答對了！原文單字正是「${escapeHtml(q.answer)}」</div>`
+            : `<div id="cloze-cooldown-msg-${qIdx}" class="mt-2 text-xs font-bold text-rose-600 ${isCoolingDown ? '' : 'hidden'}">
+                 ⏳ 答錯了！請回到左方原文仔細核對，冷卻倒數 ${remainingCooldown} 秒後可重選...
+               </div>`;
+
+          card.innerHTML = `
+            <div class="text-xs font-bold text-slate-500 mb-1">第 ${qIdx + 1} 題</div>
+            <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-serif">
+              ${escapeHtml(q.sentenceBefore)}${blankBadge}${escapeHtml(q.sentenceAfter)}
+            </p>
+            ${optionsHtml}
+            ${feedbackHtml}
+          `;
+
+          el.clozeQuestionsContainer.appendChild(card);
+        });
+
+        updateStage2Badge();
+      }
+
+      function updateClozeCooldownUI() {
+        const now = Date.now();
+        let needsRerender = false;
+
+        state.clozeItems.forEach((q, qIdx) => {
+          if (q.solved || !q.cooldownUntil) return;
+          const rem = Math.ceil((q.cooldownUntil - now) / 1000);
+          const msgEl = document.getElementById(`cloze-cooldown-msg-${qIdx}`);
+          if (rem > 0) {
+            if (msgEl) {
+              msgEl.textContent = `⏳ 答錯了！請回到左方原文仔細核對，冷卻倒數 ${rem} 秒後可重選...`;
+              msgEl.classList.remove('hidden');
+            }
+          } else {
+            q.cooldownUntil = 0;
+            q.wrongSelection = '';
+            needsRerender = true;
+          }
+        });
+
+        if (needsRerender) {
+          renderClozeQuestions();
+        }
+      }
+
+      function updateStage2Badge() {
+        const solvedCount = state.clozeItems.filter((q) => q.solved).length;
+        const total = state.clozeItems.length || 3;
+        if (solvedCount >= total && total > 0) {
+          el.stage2StatusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          el.stage2StatusBadge.textContent = `✅ 全對 (${solvedCount}/${total})`;
+        } else {
+          el.stage2StatusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+          el.stage2StatusBadge.textContent = `答對 ${solvedCount} / ${total}`;
+        }
+      }
+
+      function isStage2Complete() {
+        return state.clozeItems.length >= 3 && state.clozeItems.every((q) => q.solved);
+      }
+
+      // =========================================================================
+      // 12. Stage 3: Mood Tag & >= 15 Chinese Characters Anti-Spam Validation
+      // =========================================================================
+      function updateMoodButtonsUI() {
+        const btns = el.moodButtonsGroup.querySelectorAll('.mood-btn');
+        btns.forEach((btn) => {
+          const mood = btn.getAttribute('data-mood');
+          if (mood === state.selectedMood) {
+            btn.className = 'mood-btn px-3 py-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-xs sm:text-sm font-bold text-blue-900 transition text-left shadow-sm';
+          } else {
+            btn.className = 'mood-btn px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-xs sm:text-sm font-semibold text-slate-700 transition text-left';
+          }
+        });
+      }
+
+      function updateChineseCounterUI() {
+        const chars = extractChineseChars(state.reflectionText);
+        const count = chars.length;
+        el.chineseCharCounter.textContent = `中文字：${count} / 15`;
+        el.chineseCharCounter.className = count >= 15
+          ? 'text-xs font-bold text-emerald-700'
+          : 'text-xs font-semibold text-slate-500';
+      }
+
+      function validateStage3() {
+        const chars = extractChineseChars(state.reflectionText);
+        const count = chars.length;
+
+        if (!state.selectedMood && count === 0) {
+          el.stage3StatusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+          el.stage3StatusBadge.textContent = '未完成';
+          el.stage3ValidationMsg.classList.add('hidden');
+          return false;
+        }
+
+        if (!state.selectedMood) {
+          el.stage3StatusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+          el.stage3StatusBadge.textContent = '請選心情標籤';
+          el.stage3ValidationMsg.textContent = '⚠️ 請點選上方其中一個讀後心情標籤。';
+          el.stage3ValidationMsg.classList.remove('hidden');
+          return false;
+        }
+
+        if (count < 15) {
+          el.stage3StatusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+          el.stage3StatusBadge.textContent = `還差 ${15 - count} 個中文字`;
+          if (state.reflectionText.trim().length > 0) {
+            el.stage3ValidationMsg.textContent = `⚠️ 中文摘要目前有 ${count} 個中文字，請寫滿至少 15 個中文字。`;
+            el.stage3ValidationMsg.classList.remove('hidden');
+          } else {
+            el.stage3ValidationMsg.classList.add('hidden');
+          }
+          return false;
+        }
+
+        if (hasExcessiveRepetition(chars)) {
+          el.stage3StatusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
+          el.stage3StatusBadge.textContent = '內容重複無效';
+          el.stage3ValidationMsg.textContent = '⚠️ 系統偵測到過多重複字元（如「哈哈哈哈」），請認真寫下社論重點或個人看法！';
+          el.stage3ValidationMsg.classList.remove('hidden');
+          return false;
+        }
+
+        el.stage3StatusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        el.stage3StatusBadge.textContent = '✅ 已完成';
+        el.stage3ValidationMsg.classList.add('hidden');
+        return true;
+      }
+
+      // =========================================================================
+      // 13. Daily Point Cap, Checklist & Crash-Proof PostMessage Reward Claim
+      // =========================================================================
+      function updateDailyPointsHeaderUI() {
+        state.dailyPoints = getDailyPointsEarned();
+        el.dailyPointsText.textContent = `今日已獲社論積分：${state.dailyPoints} / ${DAILY_CAP_MAX} 分（每日上限 ${DAILY_CAP_MAX} 分）`;
+        if (state.dailyPoints >= DAILY_CAP_MAX) {
+          el.dailyCapPill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs sm:text-sm font-bold';
+        }
+      }
+
+      function setChecklistRowStatus(liEl, label, done, pendingText) {
+        const rightSpan = liEl.querySelector('span:last-child');
+        if (!rightSpan) return;
+        if (done) {
+          rightSpan.className = 'font-bold text-emerald-700';
+          rightSpan.textContent = '✅ 已完成';
+        } else {
+          rightSpan.className = 'font-semibold text-slate-400';
+          rightSpan.textContent = pendingText || '未完成';
+        }
+      }
+
+      function updateChecklistAndClaimButton() {
+        updateDailyPointsHeaderUI();
+
+        const timerOk = state.elapsedSeconds >= state.targetSeconds;
+        const s1Ok = validateStage1(false);
+        const s2Ok = isStage2Complete();
+        const s3Ok = validateStage3();
+
+        setChecklistRowStatus(
+          el.checkItemTimer,
+          '專注閱讀時間',
+          timerOk,
+          `${formatMMSS(state.elapsedSeconds)} / ${formatMMSS(state.targetSeconds)}`
+        );
+        setChecklistRowStatus(el.checkItemStage1, '關卡一', s1Ok, '未完成');
+        setChecklistRowStatus(el.checkItemStage2, '關卡二', s2Ok, '未完成');
+        setChecklistRowStatus(el.checkItemStage3, '關卡三', s3Ok, '未完成');
+
+        // Daily Cap Lock check
+        if (state.dailyPoints >= DAILY_CAP_MAX) {
+          el.btnClaimPoints.disabled = true;
+          el.btnClaimPoints.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-emerald-100 text-emerald-900 border border-emerald-300 cursor-not-allowed';
+          el.btnClaimPoints.textContent = '✅ 今日積分已達上限（20/20），你仍可自由閱讀查字，明天再來領分！';
+          return;
+        }
+
+        if (timerOk && s1Ok && s2Ok && s3Ok) {
+          el.btnClaimPoints.disabled = false;
+          el.btnClaimPoints.className = 'w-full py-3.5 px-4 rounded-xl font-extrabold text-sm sm:text-base bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-md cursor-pointer transition btn-ready-pulse';
+          el.btnClaimPoints.textContent = '🎉 完成今日社論修煉（領取 +20 積分）';
+        } else {
+          el.btnClaimPoints.disabled = true;
+          el.btnClaimPoints.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-slate-200 text-slate-500 cursor-not-allowed transition';
+          el.btnClaimPoints.textContent = '🔒 請先完成閱讀時間與三關任務以解鎖 (+20 積分)';
+        }
+      }
+
+      function launchCelebrationConfetti() {
+        el.confettiStage.innerHTML = '';
+        const colors = ['#10b981', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6'];
+        for (let i = 0; i < 36; i++) {
+          const piece = document.createElement('div');
+          piece.className = 'confetti-piece';
+          piece.style.left = `${Math.random() * 96 + 2}%`;
+          piece.style.top = `${Math.random() * 20 - 10}px`;
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.animationDelay = `${(Math.random() * 0.6).toFixed(2)}s`;
+          el.confettiStage.appendChild(piece);
+        }
+      }
+
+      function handleClaimRewardClick(e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        // Double-check conditions & daily cap
+        if (getDailyPointsEarned() >= DAILY_CAP_MAX) {
+          updateChecklistAndClaimButton();
+          return;
+        }
+
+        const timerOk = state.elapsedSeconds >= state.targetSeconds;
+        const s1Ok = validateStage1(true);
+        const s2Ok = isStage2Complete();
+        const s3Ok = validateStage3();
+
+        if (!timerOk || !s1Ok || !s2Ok || !s3Ok) {
+          updateChecklistAndClaimButton();
+          return;
+        }
+
+        // 1. Immediately lock button & persist daily cap to localStorage
+        el.btnClaimPoints.disabled = true;
+        state.claimedInThisSession = true;
+        setDailyPointsEarned(DAILY_CAP_MAX);
+        updateChecklistAndClaimButton();
+
+        // 2. Crash-proof postMessage to parent pet platform
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({
+              type: 'CLASS_PLATFORM_ADD_POINTS',
+              payload: {
+                category: 'academic',
+                points: 20,
+                reason: '完成 The Standard 英文社論每日修煉'
+              }
+            }, '*');
+          }
+        } catch (err) {
+          console.warn('PostMessage 發送狀態:', err);
+        }
+
+        // 3. Smoothly reveal Stay-in-View Completion Card (Zero reload / Zero navigation)
+        el.summaryArticleTitle.textContent = state.currentArticle ? state.currentArticle.title : '';
+        el.summaryArticleDate.textContent = state.currentArticle ? `發佈日期：${state.currentArticle.date}` : '';
+        el.summaryReadingTime.textContent = `${formatMMSS(state.elapsedSeconds)}（目標 ${formatMMSS(state.targetSeconds)}）`;
+        el.summaryMoodTag.textContent = `讀後心情：${state.selectedMood}`;
+
+        el.summaryVocabList.innerHTML = '';
+        state.vocabList.forEach((v, idx) => {
+          const box = document.createElement('div');
+          box.className = 'bg-white border border-amber-200 rounded-lg p-3 shadow-sm';
+          box.innerHTML = `
+            <div class="text-xs font-bold text-amber-700 mb-0.5">生字 #${idx + 1}</div>
+            <div class="text-base font-extrabold text-slate-900">${escapeHtml(v.word)}</div>
+            <div class="text-xs text-slate-600 mt-1">${escapeHtml(v.meaning)}</div>
+          `;
+          el.summaryVocabList.appendChild(box);
+        });
+
+        el.summaryReflectionText.textContent = state.reflectionText.trim();
+
+        el.completionCardSection.classList.remove('hidden');
+        launchCelebrationConfetti();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // =========================================================================
+      // 14. Modal: Curated Library Switcher & Manual Paste
+      // =========================================================================
+      function renderCuratedModalList() {
+        el.curatedListContainer.innerHTML = '';
+        CURATED_EDITORIALS.forEach((art, idx) => {
+          const wc = art.paragraphs.join(' ').split(/\s+/).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.curatedIdx = String(idx);
+          const isCurrent = state.currentArticle && state.currentArticle.id === art.id;
+          btn.className = isCurrent
+            ? 'w-full text-left p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 transition flex items-start justify-between gap-2'
+            : 'w-full text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-slate-50 transition flex items-start justify-between gap-2';
+
+          btn.innerHTML = `
+            <div>
+              <div class="text-xs font-semibold text-blue-700 mb-0.5">${escapeHtml(art.date)} · 約 ${wc} 字</div>
+              <div class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(art.title)}</div>
+            </div>
+            <span class="shrink-0 text-xs font-bold px-2 py-1 rounded bg-white border border-slate-200 text-slate-700">
+              ${isCurrent ? '閱讀中' : '載入'}
+            </span>
+          `;
+          el.curatedListContainer.appendChild(btn);
+        });
+      }
+
+      function openArticleModal() {
+        renderCuratedModalList();
+        el.manualErrorMsg.classList.add('hidden');
+        el.articleModal.classList.remove('hidden');
+      }
+
+      function closeArticleModal() {
+        el.articleModal.classList.add('hidden');
+      }
+
+      function handleManualArticleApply(e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const rawTitle = el.manualTitleInput.value.trim() || 'The Standard Editorial (手動載入文章)';
+        const rawBody = el.manualBodyInput.value.trim();
+
+        const englishWords = rawBody.match(/[A-Za-z]{2,}/g) || [];
+        if (englishWords.length < 80) {
+          el.manualErrorMsg.textContent = `⚠️ 貼上的英文內容太短（目前僅約 ${englishWords.length} 個英文字），請貼上至少 80 個英文單字的社論段落，以便系統建立互動題目。`;
+          el.manualErrorMsg.classList.remove('hidden');
+          return;
+        }
+
+        let paragraphs = rawBody
+          .split(/\n+/)
+          .map((p) => p.trim())
+          .filter((p) => p.length > 0);
+
+        if (paragraphs.length === 1 && paragraphs[0].length > 320) {
+          // Split long single block into readable chunks by sentences
+          const sentences = paragraphs[0].match(/[^.!?]+[.!?]+/g) || [paragraphs[0]];
+          paragraphs = [];
+          let chunk = '';
+          sentences.forEach((s) => {
+            chunk += (chunk ? ' ' : '') + s.trim();
+            if (chunk.length > 220) {
+              paragraphs.push(chunk);
+              chunk = '';
+            }
+          });
+          if (chunk) paragraphs.push(chunk);
+        }
+
+        const customArticle = {
+          id: `manual-${Date.now()}`,
+          title: rawTitle,
+          date: getTodayDateKey(),
+          url: 'https://www.thestandard.com.hk/editorial',
+          paragraphs
+        };
+
+        closeArticleModal();
+        loadArticleIntoReader(customArticle, '📋 手動貼上社論模式');
+      }
+
+      // =========================================================================
+      // 15. Event Bindings (Strict e.preventDefault() & e.stopPropagation() on buttons)
+      // =========================================================================
+      function bindEvents() {
+        // User activity listeners for Anti-AFK
+        ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach((evtName) => {
+          window.addEventListener(evtName, () => {
+            registerUserActivity();
+          }, { passive: true });
+        });
+
+        // Visibility & Window Blur Anti-Cheat Listeners
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState !== 'visible') {
+            triggerTabPause();
+          }
+        });
+
+        window.addEventListener('blur', () => {
+          triggerTabPause();
+        });
+
+        window.addEventListener('focus', () => {
+          if (state.isTabPaused) {
+            state.isTabPaused = false;
+            el.tabPauseBanner.classList.add('hidden');
+            state.lastInteractionTime = Date.now();
+            updateTimerUI();
+          }
+        });
+
+        el.btnResumeTab.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          state.isTabPaused = false;
+          el.tabPauseBanner.classList.add('hidden');
+          registerUserActivity();
+          updateTimerUI();
+        });
+
+        el.btnResumeIdle.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          registerUserActivity();
+        });
+
+        // Word click inside Reader
+        el.articleBodyContainer.addEventListener('click', (e) => {
+          const wordSpan = e.target.closest('.reader-word');
+          if (!wordSpan) return;
+          e.preventDefault();
+          e.stopPropagation();
+          registerUserActivity();
+          showWordPopoverForSpan(wordSpan);
+        });
+
+        // Keyboard Enter/Space on word spans
+        el.articleBodyContainer.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            const wordSpan = e.target.closest('.reader-word');
+            if (!wordSpan) return;
+            e.preventDefault();
+            registerUserActivity();
+            showWordPopoverForSpan(wordSpan);
+          }
+        });
+
+        // Popover buttons
+        el.btnClosePopover.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          hideWordPopover();
+        });
+
+        el.btnPopSpeak.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          registerUserActivity();
+          if (state.activeCleanWord) speakSingleWord(state.activeCleanWord);
+        });
+
+        el.btnPopCambridge.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          registerUserActivity();
+          const lowerWord = (state.activeCleanWord || '').toLowerCase();
+          if (!lowerWord) return;
+          const url = about:invalid#zPythonSafez;
+          window.open(url, '_blank', 'noopener');
+        });
+
+        el.btnPopTranslate.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          registerUserActivity();
+          const lowerWord = (state.activeCleanWord || '').toLowerCase();
+          if (!lowerWord) return;
+          const url = about:invalid#zPythonSafez;
+          window.open(url, '_blank', 'noopener');
+        });
+
+        el.btnPopCollect.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          registerUserActivity();
+
+          const word = state.activeCleanWord;
+          if (!word || word.length < 5 || state.vocabList.length >= 3) return;
+          if (state.vocabList.some((v) => v.word.toLowerCase() === word.toLowerCase())) return;
+
+          state.vocabList.push({ word, meaning: '' });
+          refreshCollectedWordHighlights();
+          renderVocabSlots();
+          updatePopoverCollectButtonState();
+          updateChecklistAndClaimButton();
+        });
+
+        // Dismiss popover when clicking outside
+        document.addEventListener('click', (e) => {
+          if (!el.wordPopover.contains(e.target) && !e.target.closest('.reader-word')) {
+            hideWordPopover();
+          }
+        });
+
+        // TTS Full-article buttons
+        el.btnTtsNormal.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          startFullArticleSpeech(1.0);
+        });
+
+        el.btnTtsSlow.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          startFullArticleSpeech(0.8);
+        });
+
+        el.btnTtsPause.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          pauseOrStopSpeech();
+        });
+
+        // Stage 1: Vocab meaning input & remove buttons
+        el.vocabSlotsContainer.addEventListener('input', (e) => {
+          const idxAttr = e.target.getAttribute('data-vocab-input');
+          if (idxAttr === null) return;
+          registerUserActivity();
+          const idx = parseInt(idxAttr, 10);
+          if (state.vocabList[idx]) {
+            state.vocabList[idx].meaning = e.target.value;
+            validateStage1(false);
+            updateChecklistAndClaimButton();
+          }
+        });
+
+        el.vocabSlotsContainer.addEventListener('click', (e) => {
+          const removeBtn = e.target.closest('[data-remove-vocab]');
+          if (removeBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            registerUserActivity();
+            const idx = parseInt(removeBtn.getAttribute('data-remove-vocab'), 10);
+            state.vocabList.splice(idx, 1);
+            refreshCollectedWordHighlights();
+            renderVocabSlots();
+            if (state.activeCleanWord) updatePopoverCollectButtonState();
+            updateChecklistAndClaimButton();
+            return;
+          }
+
+          const speakBtn = e.target.closest('[data-speak-vocab]');
+          if (speakBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            registerUserActivity();
+            speakSingleWord(speakBtn.getAttribute('data-speak-vocab'));
+          }
+        });
+
+        // Stage 2: Cloze option clicks
+        el.clozeQuestionsContainer.addEventListener('click', (e) => {
+          const optBtn = e.target.closest('[data-cloze-q]');
+          if (!optBtn) return;
+          e.preventDefault();
+          e.stopPropagation();
+          registerUserActivity();
+
+          const qIdx = parseInt(optBtn.getAttribute('data-cloze-q'), 10);
+          const chosenOpt = optBtn.getAttribute('data-cloze-opt');
+          const q = state.clozeItems[qIdx];
+          if (!q || q.solved) return;
+          if (q.cooldownUntil > Date.now()) return;
+
+          if (chosenOpt === q.answer) {
+            q.solved = true;
+            q.cooldownUntil = 0;
+            q.wrongSelection = '';
+          } else {
+            q.wrongSelection = chosenOpt;
+            q.cooldownUntil = Date.now() + 10000; // 10-second cooldown
+          }
+
+          renderClozeQuestions();
+          updateChecklistAndClaimButton();
+        });
+
+        // Stage 3: Mood buttons & Chinese reflection input
+        el.moodButtonsGroup.addEventListener('click', (e) => {
+          const moodBtn = e.target.closest('.mood-btn');
+          if (!moodBtn) return;
+          e.preventDefault();
+          e.stopPropagation();
+          registerUserActivity();
+
+          state.selectedMood = moodBtn.getAttribute('data-mood') || '';
+          updateMoodButtonsUI();
+          updateChecklistAndClaimButton();
+        });
+
+        el.reflectionTextarea.addEventListener('input', () => {
+          registerUserActivity();
+          state.reflectionText = el.reflectionTextarea.value;
+          updateChineseCounterUI();
+          updateChecklistAndClaimButton();
+        });
+
+        // Claim Reward Button
+        el.btnClaimPoints.addEventListener('click', handleClaimRewardClick);
+
+        // Back to reader from Completion Card
+        el.btnBackToReader.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          el.completionCardSection.classList.add('hidden');
+        });
+
+        // Switch Article / Manual Paste Modal controls
+        el.btnOpenModalMobile.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openArticleModal();
+        });
+
+        el.btnOpenModalDesktop.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openArticleModal();
+        });
+
+        el.btnCloseModal.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeArticleModal();
+        });
+
+        el.btnCancelModal.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeArticleModal();
+        });
+
+        el.btnRetryAutofetch.addEventListener('click', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeArticleModal();
+          await initEditorialAutoFetch(true);
+        });
+
+        el.curatedListContainer.addEventListener('click', (e) => {
+          const itemBtn = e.target.closest('[data-curated-idx]');
+          if (!itemBtn) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const idx = parseInt(itemBtn.getAttribute('data-curated-idx'), 10);
+          if (CURATED_EDITORIALS[idx]) {
+            closeArticleModal();
+            loadArticleIntoReader(
+              CURATED_EDITORIALS[idx],
+              '📚 已載入精選《The Standard》真實社論'
+            );
+          }
+        });
+
+        el.btnApplyManual.addEventListener('click', handleManualArticleApply);
+      }
+
+      // =========================================================================
+      // 16. Bootstrapping Application
+      // =========================================================================
+      updateDailyPointsHeaderUI();
+      bindEvents();
+      initEditorialAutoFetch(false);
+    })();
+  </script>
+</body>
+</html>
