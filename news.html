@@ -160,10 +160,13 @@
               <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
                 The Standard 社論每日修煉館
               </h1>
-              <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+              <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-0.5">
                 <span id="fetch-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium">
                   ⏳ 正在連線抓取最新社論...
                 </span>
+                <button id="btn-apply-bg-live" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition shadow-sm">
+                  ✨ 已抓到今日最新社論，點此載入
+                </button>
               </div>
             </div>
           </div>
@@ -522,9 +525,14 @@
 
       <!-- Curated Authentic Library Selector -->
       <div class="mb-5">
-        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">
-          📚 精選《The Standard》真實社論題庫（點擊立即載入）
-        </h3>
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            📚 精選《The Standard》真實社論題庫（點擊立即載入）
+          </h3>
+          <button id="btn-random-curated" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold transition">
+            🎲 隨機抽一篇
+          </button>
+        </div>
         <div id="curated-list-container" class="space-y-2 max-h-56 overflow-y-auto pr-1">
           <!-- Populated by JS -->
         </div>
@@ -568,9 +576,21 @@
 
       // =========================================================================
       // 1. Curated Authentic Editorial Library from The Standard (Hong Kong)
-      //    6 real local & international editorials (~220-275 words each)
+      //    9 real local & international editorials (~220-275 words each)
       // =========================================================================
       const CURATED_EDITORIALS = [
+        {
+          id: 'ts-352001',
+          title: 'Breaking the British deadlock: can Burnham\'s 10-year plan outlast a fragile Westminster?',
+          date: '22 Dec 2026',
+          url: 'https://www.thestandard.com.hk/editorial/article/352001/Breaking-the-British-deadlock-can-Burnhams-10-year-plan-outlast-a-fragile-Westminster',
+          paragraphs: [
+            'Earlier this year, Hong Kong published its first Five-Year Plan to chart its development. Last week, Britain unveiled an ambitious blueprint of its own: Prime Minister Andy Burnham\'s 206-page program, "Hope for Britain," outlining a ten-year plan spanning constitutional reform, European ties, defense, reindustrialization, public control of water and rail, council housing, healthcare, and youth smartphone curbs.',
+            'Breaking free from electoral short-termism is welcome, yet deep structural bottlenecks threaten these ambitions. British industrial electricity prices rank among the highest in major economies, penalizing energy-hungry data centers and chipmakers, while heavy tax burdens risk deterring private capital needed to scale technology clusters.',
+            'Untangling privatized utilities will prove equally challenging. Mindful of tight fiscal limits, Burnham favors practical public control over costly outright nationalization, bringing railways under Great British Railways and shifting English water firms toward hybrid ownership models by 2036.',
+            'Funding trade-offs and political divisions will sharpen Westminster debates, including diverting twenty billion pounds from carbon capture to expand council housing over the decade. Even so, after a post-Brexit decade of sluggish output, long-term national planning captures a genuine public hunger for direction, fiscal discipline, and steady leadership.'
+          ]
+        },
         {
           id: 'ts-351631',
           title: 'Guarding the digital vault: why AI cyber risks demand urgent action in Hong Kong',
@@ -642,6 +662,30 @@
             'Equally important, mainland technology and manufacturing companies expanding overseas rely on Hong Kong\'s bilingual professionals. From international legal arbitration to accounting and green finance consulting, the city provides globally recognized standards that help regional brands enter unfamiliar overseas markets smoothly.',
             'Supported by world-class local universities and cross-border research zones, Hong Kong can accelerate breakthroughs in biotechnology, clean energy, and artificial intelligence. Combining international openness with scientific collaboration will create rewarding career pathways for Hong Kong\'s younger generation.'
           ]
+        },
+        {
+          id: 'ts-329828',
+          title: '100+ strategic enterprises and counting: HK\'s innovation hub is real – now comes the hard part',
+          date: '21 Apr 2026',
+          url: 'https://www.thestandard.com.hk/editorial/article/329828/100-strategic-enterprises-and-counting-HKs-innovation-hub-is-real-now-comes-the-hard-part',
+          paragraphs: [
+            'Hong Kong\'s Office for Attracting Strategic Enterprises has surpassed its original milestone, welcoming one hundred and twenty-four leading companies across biotechnology, artificial intelligence, mobility, and financial technology. Together, these enterprises represent tens of billions of dollars in fresh investment and over twenty-five thousand expected jobs.',
+            'Notably, five of the world\'s top ten pharmaceutical firms now maintain a foothold in Hong Kong, drawn by financial depth, legal credibility, regulatory speed, and direct gateway access to mainland talent and markets. Yet attracting international headquarters is only the opening step.',
+            'To turn initial arrivals into lasting growth, Hong Kong must convert standalone corporate offices into integrated local ecosystems. Expanding research partnerships between strategic enterprises and Hong Kong\'s major universities—from clinical drug trials to aeronautics laboratories—will anchor innovation firmly inside the city.',
+            'Now comes the vital test of execution. By building modern regulatory sandboxes and matching private capital for advanced manufacturing and data centers in the Northern Metropolis, Hong Kong can ensure global pioneers hire, partner, and stay for decades.'
+          ]
+        },
+        {
+          id: 'ts-314232',
+          title: 'Hong Kong\'s new chapter: why a younger political pulse is key to the future',
+          date: '16 Oct 2025',
+          url: 'https://www.thestandard.com.hk/editorial/article/314232/Hong-Kongs-new-chapter-why-a-younger-political-pulse-is-key-to-the-future',
+          paragraphs: [
+            'For years, discussions surrounding Hong Kong\'s public governance focused largely on administrative experience and stability. Yet as our city navigates an increasingly complex global environment, stability alone is not enough; veteran lawmakers stepping aside for a new generation signals healthy institutional renewal.',
+            'Around the world, emerging policymakers in their thirties and forties bring fresh energy, digital fluency, and practical understanding of modern challenges such as cybersecurity, sustainable finance, and technological transformation. Welcoming younger voices into public service aligns Hong Kong with global standards.',
+            'Historically, aspiring young community leaders often faced narrow career bottlenecks when moving from district service to broader policymaking roles. Encouraging orderly generational succession sends an inspiring message to local youth that dedicated public service offers a meaningful and accessible career pathway.',
+            'A legislature and leadership community that reflect the diversity and aspirations of society are better equipped to craft forward-looking, inclusive policies. Empowering the generation that will live in and shape tomorrow\'s Hong Kong is essential for enduring prosperity.'
+          ]
         }
       ];
 
@@ -710,6 +754,7 @@
 
       const state = {
         currentArticle: null,
+        pendingLiveArticle: null,
         wordCount: 0,
         targetSeconds: MIN_READING_SECONDS,
         elapsedSeconds: 0,
@@ -740,6 +785,7 @@
       // =========================================================================
       const el = {
         fetchStatusBadge: document.getElementById('fetch-status-badge'),
+        btnApplyBgLive: document.getElementById('btn-apply-bg-live'),
         dailyCapPill: document.getElementById('daily-cap-pill'),
         dailyPointsText: document.getElementById('daily-points-text'),
         timerStatusDot: document.getElementById('timer-status-dot'),
@@ -817,6 +863,7 @@
         btnCloseModal: document.getElementById('btn-close-modal'),
         btnCancelModal: document.getElementById('btn-cancel-modal'),
         btnRetryAutofetch: document.getElementById('btn-retry-autofetch'),
+        btnRandomCurated: document.getElementById('btn-random-curated'),
         curatedListContainer: document.getElementById('curated-list-container'),
         manualTitleInput: document.getElementById('manual-title-input'),
         manualBodyInput: document.getElementById('manual-body-input'),
@@ -863,8 +910,10 @@
       }
 
       // =========================================================================
-      // 5. Auto-Fetch Engine (CORS Proxies + 4-Second Seamless Fallback)
+      // 5. Auto-Fetch Engine (Parallel CORS Proxies + Random Non-Repeating Fallback)
       // =========================================================================
+      let currentFetchRunId = 0;
+
       async function fetchWithTimeout(url, timeoutMs) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -877,27 +926,145 @@
         }
       }
 
+      function decodeProxyContents(raw) {
+        const str = String(raw || '').trim();
+        if (str.indexOf('data:') === 0 && str.indexOf('base64,') !== -1) {
+          try {
+            const b64 = str.split('base64,')[1];
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) {
+              bytes[i] = bin.charCodeAt(i);
+            }
+            return new TextDecoder('utf-8').decode(bytes);
+          } catch (e) {
+            return str;
+          }
+        }
+        return str;
+      }
+
       async function fetchViaProxy(targetUrl, proxyIndex, timeoutMs) {
         if (proxyIndex === 0) {
           const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`;
           const raw = await fetchWithTimeout(proxyUrl, timeoutMs);
           const json = JSON.parse(raw);
           if (!json || !json.contents) throw new Error('Empty allorigins payload');
-          return json.contents;
+          const html = decodeProxyContents(json.contents);
+          if (html.length < 400) throw new Error('Proxy HTML too short');
+          return html;
         } else {
           const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`;
-          return await fetchWithTimeout(proxyUrl, timeoutMs);
+          const html = await fetchWithTimeout(proxyUrl, timeoutMs);
+          if (!html || html.length < 400) throw new Error('Corsproxy HTML too short');
+          return html;
         }
+      }
+
+      function fetchHtmlViaAnyProxy(targetUrl, timeoutMs) {
+        return new Promise((resolve, reject) => {
+          let settled = false;
+          let failCount = 0;
+          const totalProxies = 2;
+
+          for (let idx = 0; idx < totalProxies; idx++) {
+            fetchViaProxy(targetUrl, idx, timeoutMs)
+              .then((html) => {
+                if (!settled) {
+                  settled = true;
+                  resolve(html);
+                }
+              })
+              .catch((err) => {
+                failCount += 1;
+                if (!settled && failCount >= totalProxies) {
+                  reject(err || new Error('All CORS proxies failed'));
+                }
+              });
+          }
+        });
+      }
+
+      function extractLatestEditorialUrls(listHtml, editorialBaseUrl) {
+        const normalized = String(listHtml || '').replace(/\\\//g, '/');
+        const regex = /\/editorial\/article\/(\d+)(?:\/[A-Za-z0-9._~%-]+)?/gi;
+        const byId = new Map();
+        let match;
+
+        while ((match = regex.exec(normalized)) !== null) {
+          const numId = parseInt(match[1], 10);
+          if (!Number.isFinite(numId)) continue;
+          const path = match[0];
+          const existing = byId.get(numId);
+          if (!existing || path.length > existing.length) {
+            byId.set(numId, path);
+          }
+        }
+
+        const sortedIds = Array.from(byId.keys()).sort((a, b) => b - a);
+        return sortedIds.slice(0, 3).map((id) => editorialBaseUrl + byId.get(id));
+      }
+
+      function cleanEditorialParagraphText(rawTxt) {
+        return String(rawTxt || '')
+          .replace(/\bADVERTISEMENT\b/gi, ' ')
+          .replace(/\bSCROLL TO CONTINUE WITH CONTENT\b/gi, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function splitBodyIntoParagraphs(bodyText) {
+        const cleaned = cleanEditorialParagraphText(bodyText);
+        if (!cleaned) return [];
+        const rawChunks = String(bodyText || '')
+          .split(/\n{2,}|\r\n\r\n/)
+          .map(cleanEditorialParagraphText)
+          .filter((c) => c.length >= 45);
+        if (rawChunks.length >= 3) return rawChunks.slice(0, 6);
+
+        const sentences = cleaned.match(/[^.!?]+[.!?]+/g) || [cleaned];
+        const paragraphs = [];
+        let acc = '';
+        for (const s of sentences) {
+          acc += (acc ? ' ' : '') + s.trim();
+          if (acc.length >= 210) {
+            paragraphs.push(acc);
+            acc = '';
+            if (paragraphs.length >= 5) break;
+          }
+        }
+        if (acc && paragraphs.length < 6) paragraphs.push(acc);
+        return paragraphs;
       }
 
       function parseEditorialArticleHtml(html, articleUrl) {
         const parser = new DOMParser();
         const doc = parser.parseFromString(html, 'text/html');
 
+        let ldHeadline = '';
+        let ldDate = '';
+        let ldBody = '';
+
+        const ldScripts = Array.from(doc.querySelectorAll('script[type="application/ld+json"]'));
+        for (const sc of ldScripts) {
+          try {
+            const parsed = JSON.parse(sc.textContent || '{}');
+            const items = Array.isArray(parsed) ? parsed : (parsed['@graph'] || [parsed]);
+            for (const item of items) {
+              if (!item || typeof item !== 'object') continue;
+              if (!ldHeadline && typeof item.headline === 'string') ldHeadline = item.headline.trim();
+              if (!ldDate && typeof item.datePublished === 'string') ldDate = item.datePublished.trim();
+              if (!ldBody && typeof item.articleBody === 'string') ldBody = item.articleBody.trim();
+            }
+          } catch (e) {}
+        }
+
         let title = '';
-        const h1 = doc.querySelector('h1');
+        const h1 = doc.querySelector('article h1, main h1, h1');
         if (h1 && h1.textContent.trim().length > 8) {
-          title = h1.textContent.trim();
+          title = h1.textContent.replace(/\s+/g, ' ').trim();
+        } else if (ldHeadline.length > 8) {
+          title = ldHeadline;
         } else {
           const ogTitle = doc.querySelector('meta[property="og:title"]');
           if (ogTitle && ogTitle.getAttribute('content')) {
@@ -906,37 +1073,56 @@
         }
 
         let dateStr = getTodayDateKey();
-        const timeEl = doc.querySelector('time') || doc.querySelector('[class*="date"]');
-        if (timeEl && timeEl.textContent.trim().length >= 6 && timeEl.textContent.trim().length <= 32) {
-          dateStr = timeEl.textContent.trim();
+        const timeEl = doc.querySelector('article time, main time, time, [class*="date"]');
+        const rawTimeText = timeEl ? timeEl.textContent.replace(/\s+/g, ' ').trim() : '';
+        if (/mins?\s+ago|hours?\s+ago|just\s+now|today/i.test(rawTimeText)) {
+          dateStr = `Today (${getTodayDateKey()})`;
+        } else if (rawTimeText.length >= 6 && rawTimeText.length <= 32) {
+          dateStr = rawTimeText;
+        } else if (ldDate) {
+          dateStr = ldDate.slice(0, 10);
         }
 
-        // Gather clean paragraphs
-        const rawPs = Array.from(doc.querySelectorAll('article p, .article-content p, .content p, main p, p'));
+        const isBoilerplate = (txt) =>
+          /download the standard app|all rights reserved|sing tao news|cookie|privacy policy|copyright ©|terms of use|\(file photo\)|\(source:/i.test(txt);
+
+        // Try scoped article paragraphs first to avoid footer/sidebar noise
+        const scopedPs = Array.from(
+          doc.querySelectorAll('article p, [class*="article-content"] p, [class*="article-body"] p, [class*="story"] p, main p')
+        );
+        const allPs = scopedPs.length >= 3 ? scopedPs : Array.from(doc.querySelectorAll('p'));
+
         const paragraphs = [];
         const seen = new Set();
 
-        for (const p of rawPs) {
-          const txt = p.textContent.replace(/\s+/g, ' ').trim();
-          if (txt.length < 65) continue;
-          if (/download the standard app|all rights reserved|sing tao news|cookie|advertisement|scroll to continue/i.test(txt)) {
-            continue;
-          }
+        for (const p of allPs) {
+          const txt = cleanEditorialParagraphText(p.textContent);
+          if (txt.length < 48) continue;
+          if (isBoilerplate(txt)) continue;
+          if (/\bReuters\s*$/i.test(txt) && txt.length < 130) continue;
           const englishWords = txt.match(/[A-Za-z]{2,}/g) || [];
-          if (englishWords.length < 10) continue;
+          if (englishWords.length < 8) continue;
           if (seen.has(txt)) continue;
           seen.add(txt);
           paragraphs.push(txt);
           if (paragraphs.length >= 6) break;
         }
 
+        if ((paragraphs.length < 3 || paragraphs.join(' ').split(/\s+/).length < 110) && ldBody.length > 250) {
+          const fromLd = splitBodyIntoParagraphs(ldBody);
+          if (fromLd.length >= 3) {
+            paragraphs.length = 0;
+            fromLd.forEach((p) => paragraphs.push(p));
+          }
+        }
+
         const totalWords = paragraphs.join(' ').split(/\s+/).filter(Boolean).length;
-        if (!title || paragraphs.length < 3 || totalWords < 130) {
+        if (!title || paragraphs.length < 3 || totalWords < 110) {
           throw new Error('Parsed article content insufficient');
         }
 
         return {
-          id: 'live-fetched',
+          id: 'live-' + articleUrl.slice(-24),
           title,
           date: dateStr,
           url: articleUrl,
@@ -944,73 +1130,129 @@
         };
       }
 
-      async function attemptLiveEditorialFetch() {
-        const editorialBaseUrl = 'https://www.thestandard.com.hk';
-        const editorialListUrl = editorialBaseUrl + '/editorial';
+      async function attemptLiveEditorialFetch(stepTimeoutMs) {
+        const editorialListUrl = 'https://www.thestandard.com.hk/editorial';
+        const editorialBaseUrl = editorialListUrl.replace('/editorial', '');
+        const perStepMs = stepTimeoutMs || 9000;
 
-        for (let proxyIdx = 0; proxyIdx < 2; proxyIdx++) {
+        const listHtml = await fetchHtmlViaAnyProxy(editorialListUrl, perStepMs);
+        const candidateUrls = extractLatestEditorialUrls(listHtml, editorialBaseUrl);
+
+        if (!candidateUrls.length) {
+          throw new Error('No editorial article URLs found on list page');
+        }
+
+        let lastErr = null;
+        for (const targetArticleUrl of candidateUrls.slice(0, 2)) {
           try {
-            const listHtml = await fetchViaProxy(editorialListUrl, proxyIdx, 1900);
-            const match = listHtml.match(/href=["']([^"'#?]*\/editorial\/article\/[^"'#?]+)["']/i);
-            if (!match || !match[1]) continue;
-
-            const rawHref = match[1];
-            const latestUrl = rawHref.indexOf('http') === 0
-              ? rawHref
-              : editorialBaseUrl + (rawHref.charAt(0) === '/' ? rawHref : '/' + rawHref);
-
-            const articleHtml = await fetchViaProxy(latestUrl, proxyIdx, 1900);
-            return parseEditorialArticleHtml(articleHtml, latestUrl);
+            const articleHtml = await fetchHtmlViaAnyProxy(targetArticleUrl, perStepMs);
+            return parseEditorialArticleHtml(articleHtml, targetArticleUrl);
           } catch (err) {
-            // Proceed to next proxy or fallback silently
+            lastErr = err;
           }
         }
-        throw new Error('Live proxies timed out or blocked by CORS');
+        throw lastErr || new Error('Failed to parse candidate editorial articles');
       }
 
-      function getCuratedArticleForToday() {
-        const now = new Date();
-        const daySeed = now.getFullYear() * 1000 + (now.getMonth() + 1) * 32 + now.getDate();
-        const index = daySeed % CURATED_EDITORIALS.length;
-        return CURATED_EDITORIALS[index];
+      function pickRandomCuratedArticle() {
+        const lastId = safeGetStorage('TS_LAST_CURATED_ID') || '';
+        const currentId = state.currentArticle ? state.currentArticle.id : '';
+        const candidates = CURATED_EDITORIALS.filter(
+          (art) => art.id !== currentId && art.id !== lastId
+        );
+        const pool = candidates.length > 0 ? candidates : CURATED_EDITORIALS;
+
+        let randIndex = Math.floor(Math.random() * pool.length);
+        try {
+          if (window.crypto && window.crypto.getRandomValues) {
+            const arr = new Uint32Array(1);
+            window.crypto.getRandomValues(arr);
+            randIndex = arr[0] % pool.length;
+          }
+        } catch (e) {}
+
+        const chosen = pool[randIndex];
+        safeSetStorage('TS_LAST_CURATED_ID', chosen.id);
+        return chosen;
+      }
+
+      function hasUserStartedQuests() {
+        return (
+          state.vocabList.length > 0 ||
+          Boolean(state.selectedMood) ||
+          state.reflectionText.trim().length > 0 ||
+          state.clozeItems.some((q) => q.solved) ||
+          state.elapsedSeconds >= 15
+        );
       }
 
       async function initEditorialAutoFetch(isManualRetry) {
-        // 1. Immediately display today's curated authentic article so the reader is NEVER blank or stuck
-        if (!state.currentArticle) {
-          el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold';
-          el.fetchStatusBadge.textContent = '📚 已自動載入今日《The Standard》精選社論（背景同步最新社論中...）';
-          loadArticleIntoReader(getCuratedArticleForToday());
-        } else if (isManualRetry) {
-          el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium';
-          el.fetchStatusBadge.textContent = '⏳ 正在重新連線抓取《The Standard》最新社論...';
+        const runId = ++currentFetchRunId;
+        state.pendingLiveArticle = null;
+        if (el.btnApplyBgLive) {
+          el.btnApplyBgLive.classList.add('hidden');
         }
 
-        // 2. Race live CORS proxy fetch with a 4-second ceiling
-        let timerId = null;
-        const timeoutFallbackPromise = new Promise((resolve) => {
-          timerId = setTimeout(() => {
-            resolve({ source: 'curated', article: getCuratedArticleForToday() });
-          }, 3900);
-        });
+        if (isManualRetry) {
+          el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium';
+          el.fetchStatusBadge.textContent = '⏳ 正在重新連線抓取《The Standard》今日最新社論...';
 
-        const liveFetchPromise = attemptLiveEditorialFetch()
-          .then((article) => ({ source: 'live', article }))
-          .catch(() => ({ source: 'curated', article: getCuratedArticleForToday() }));
-
-        const outcome = await Promise.race([liveFetchPromise, timeoutFallbackPromise]);
-        if (timerId) clearTimeout(timerId);
-
-        if (outcome.source === 'live') {
-          el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold';
-          el.fetchStatusBadge.textContent = '🌐 已即時連線載入《The Standard》最新社論';
-          loadArticleIntoReader(outcome.article);
-        } else {
-          el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold';
-          el.fetchStatusBadge.textContent = '📚 今日精選《The Standard》真實社論';
-          if (isManualRetry || !state.currentArticle) {
-            loadArticleIntoReader(outcome.article);
+          try {
+            const liveArticle = await attemptLiveEditorialFetch(10000);
+            if (runId !== currentFetchRunId) return;
+            el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold';
+            el.fetchStatusBadge.textContent = '🌐 已即時連線載入《The Standard》最新社論';
+            loadArticleIntoReader(liveArticle);
+          } catch (err) {
+            if (runId !== currentFetchRunId) return;
+            const randomFallback = pickRandomCuratedArticle();
+            el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold';
+            el.fetchStatusBadge.textContent = '🎲 外部代理連線受阻，已為你隨機換上一篇精選真實社論';
+            loadArticleIntoReader(randomFallback);
           }
+          return;
+        }
+
+        // Initial load: try live fetch first; if > 3.8s, show random curated article immediately while live fetch finishes in background
+        el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium';
+        el.fetchStatusBadge.textContent = '⏳ 正在連線抓取今日《The Standard》最新社論...';
+
+        let fallbackTriggered = false;
+        const fallbackTimer = setTimeout(() => {
+          if (runId !== currentFetchRunId) return;
+          fallbackTriggered = true;
+          const randomArt = pickRandomCuratedArticle();
+          el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold';
+          el.fetchStatusBadge.textContent = '🎲 已隨機載入精選社論（背景繼續同步今日最新社論中...）';
+          loadArticleIntoReader(randomArt);
+        }, 3800);
+
+        try {
+          const liveArticle = await attemptLiveEditorialFetch(9500);
+          clearTimeout(fallbackTimer);
+          if (runId !== currentFetchRunId) return;
+
+          if (!fallbackTriggered || !hasUserStartedQuests()) {
+            el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold';
+            el.fetchStatusBadge.textContent = '🌐 已即時連線載入《The Standard》最新社論';
+            loadArticleIntoReader(liveArticle);
+          } else {
+            state.pendingLiveArticle = liveArticle;
+            el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold';
+            el.fetchStatusBadge.textContent = '🎲 目前為隨機精選社論';
+            if (el.btnApplyBgLive) {
+              el.btnApplyBgLive.classList.remove('hidden');
+            }
+          }
+        } catch (err) {
+          clearTimeout(fallbackTimer);
+          if (runId !== currentFetchRunId) return;
+          if (!fallbackTriggered) {
+            const randomArt = pickRandomCuratedArticle();
+            loadArticleIntoReader(randomArt);
+          }
+          el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold';
+          el.fetchStatusBadge.textContent = '🎲 今日隨機精選《The Standard》真實社論';
         }
       }
 
@@ -2222,12 +2464,42 @@
           closeArticleModal();
         });
 
+        if (el.btnApplyBgLive) {
+          el.btnApplyBgLive.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!state.pendingLiveArticle) return;
+            currentFetchRunId += 1;
+            const liveArt = state.pendingLiveArticle;
+            state.pendingLiveArticle = null;
+            el.btnApplyBgLive.classList.add('hidden');
+            el.fetchStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold';
+            el.fetchStatusBadge.textContent = '🌐 已即時連線載入《The Standard》最新社論';
+            loadArticleIntoReader(liveArt);
+          });
+        }
+
         el.btnRetryAutofetch.addEventListener('click', async (e) => {
           e.preventDefault();
           e.stopPropagation();
           closeArticleModal();
           await initEditorialAutoFetch(true);
         });
+
+        if (el.btnRandomCurated) {
+          el.btnRandomCurated.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            currentFetchRunId += 1;
+            if (el.btnApplyBgLive) el.btnApplyBgLive.classList.add('hidden');
+            closeArticleModal();
+            const randomArt = pickRandomCuratedArticle();
+            loadArticleIntoReader(
+              randomArt,
+              '🎲 已隨機載入精選《The Standard》真實社論'
+            );
+          });
+        }
 
         el.curatedListContainer.addEventListener('click', (e) => {
           const itemBtn = e.target.closest('[data-curated-idx]');
@@ -2236,6 +2508,9 @@
           e.stopPropagation();
           const idx = parseInt(itemBtn.getAttribute('data-curated-idx'), 10);
           if (CURATED_EDITORIALS[idx]) {
+            currentFetchRunId += 1;
+            if (el.btnApplyBgLive) el.btnApplyBgLive.classList.add('hidden');
+            safeSetStorage('TS_LAST_CURATED_ID', CURATED_EDITORIALS[idx].id);
             closeArticleModal();
             loadArticleIntoReader(
               CURATED_EDITORIALS[idx],
@@ -2244,7 +2519,11 @@
           }
         });
 
-        el.btnApplyManual.addEventListener('click', handleManualArticleApply);
+        el.btnApplyManual.addEventListener('click', (e) => {
+          currentFetchRunId += 1;
+          if (el.btnApplyBgLive) el.btnApplyBgLive.classList.add('hidden');
+          handleManualArticleApply(e);
+        });
       }
 
       // =========================================================================
